@@ -23,6 +23,7 @@ small brightness wobble comes from that id, so a big cube with a notch cut out o
 | `forge.py` | The model: placing cubes, shapes (`box`, `cyl`, `ball`, `prism`), surface work (`groove`, `screw`, `decal`, `crack`, `scratches`), weathering (`wear_edges`, `grime`), and the outside faces. No Blender. |
 | `forge_parts.py` | Gun pieces and paints shared by every gun: barrels, triggers, guards, sights, wood grain, rust. |
 | `forge_bl.py` | Turns a model into Blender objects (one per moving part, one small palette texture, unlit like every cubekit model) and renders previews. |
+| `forge_sprite.py` | A model from one side-view picture instead of a shape recipe: see [SPRITES.md](SPRITES.md). |
 | `forge_run.py` | Runs inside Blender: builds one design file, saves the `.blend`, renders. |
 | `forge_make.py` | The one command: `python forge_make.py <blend folder> <render folder> <design.py> ...` |
 | `forge_sheet.py`, `forge_compare.py` | Put the previews on one sheet per model, or one view of several models side by side. |
