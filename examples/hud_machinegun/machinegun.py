@@ -208,12 +208,19 @@ def build():
     for i in range(3):
         x = 92.5 + i * 1.5
         m.box(x, x + 0.75, -1.5, 1.5, -0.25, 0.25, None, size=0.25, carve=True)       # flash hider slots
-    m.box(60.0, 84.0, -2.75, 2.75, 0.5, 3.75, STEEL, size=0.5, edge=0.25, bevel=0.75)   # heat shield
-    for i in range(7):
-        x = 62.0 + i * 3.0
-        m.box(x, x + 1.0, -2.0, 2.0, 3.25, 4.0, None, size=0.25, carve=True)
-    m.box(84.0, 88.0, -1.75, 1.75, -3.0, 1.5, BLACK, size=0.5, edge=0.25)               # gas block
-    m.cyl(57.0, 85.0, 0.0, -2.25, 0.6, STEEL, edge=0.25)                                  # gas tube
+    # heat shield: a rounded cover over the barrel, as the old model's (a half tube, open below)
+    m.cyl(62.0, 82.0, 0.0, 0.75, 3.0, STEEL, edge=0.25)
+    m.box(61.5, 82.5, -3.5, 3.5, -2.5, 0.5, None, size=0.25, carve=True)
+    m.cyl(61.0, 83.0, 0.0, 0.0, 1.0, STEEL, edge=0.25)                                    # the barrel under it
+    for i in range(6):
+        x = 64.0 + i * 3.0
+        m.box(x, x + 1.0, -1.5, 1.5, 3.25, 4.0, None, size=0.25, carve=True)            # vent slots on top
+    # exposed barrel, gas block and the gas regulator under it (the old model's front end)
+    m.cyl(83.0, 92.0, 0.0, 0.0, 1.0, (84, 86, 92), edge=0.25)
+    m.box(84.0, 87.0, -1.5, 1.5, -1.25, 1.25, BLACK, size=0.5, edge=0.25)               # gas block
+    m.cyl(83.5, 89.0, 0.0, -2.5, 1.1, BLACK, edge=0.25)                                   # gas cylinder
+    m.cyl(89.0, 90.0, 0.0, -2.5, 0.75, BRIGHT, edge=0.25)                                 # regulator knob
+    m.cyl(57.0, 84.0, 0.0, -2.25, 0.6, STEEL, edge=0.25)                                  # gas tube
     m.part = 'front_sight'
     m.box(85.0, 86.5, -1.25, 1.25, 1.5, 4.5, BLACK, size=0.5, edge=0.25)
     m.box(85.5, 86.0, -0.25, 0.25, 4.5, 7.0, BLACK, size=0.25)
@@ -270,10 +277,10 @@ def build():
     m.part = 'gl_tube'
     m.cyl(GL_TUBE[0] + 2.0, GL_TUBE[1], 0.0, GL_ZC, GL_R, GL, edge=0.25)
     m.cyl(GL_TUBE[0] + 1.0, GL_TUBE[1] + 1, 0.0, GL_ZC, GL_BORE, None, edge=0.25, carve=True)
-    for i in range(3):                                          # three grip rings at the front
-        x = GL_TUBE[1] - 8.0 + i * 2.0
+    for i in range(6):                                          # grip rings along the middle (the old tube's ribs)
+        x = GL_TUBE[0] + 8.0 + i * 2.0
         m.cyl(x, x + 0.75, 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
-    m.cyl(GL_TUBE[1] - 1.5, GL_TUBE[1], 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
+    m.cyl(GL_TUBE[1] - 0.75, GL_TUBE[1], 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)   # muzzle lip
     return m
 
 

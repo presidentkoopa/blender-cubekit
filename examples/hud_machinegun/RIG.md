@@ -8,19 +8,19 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | receiver | fixed |  |  |  |  | the root: everything hangs off it |
 | stock | fixed |  |  |  | receiver |  |
 | pistol_grip | fixed |  |  |  | receiver | the main hand |
+| barrel | slide |  | (1, 0, 0) | 0 to 30 units | receiver | quick-change barrel: unlocks and slides forward |
 | ammo_box | free | (43, 2, -10.25) |  |  |  | detachable: unhooks at its front latch, drops down and out |
-| gl_tube | slide |  | (1, 0, 0) | 0 to 11 units | gl_mount | slides forward to open the breech (M203) |
 | bolt | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | open bolt: held back when cocked |
 | feed_tray | fixed |  |  |  | receiver | under the cover; the belt lies on it |
 | trigger | hinge | (34.25, 0, -5) | (0, 1, 0) | 0 to 10 deg | receiver | pulled: swings back about its top |
 | trigger_guard | fixed |  |  |  | receiver |  |
-| barrel | slide |  | (1, 0, 0) | 0 to 30 units | receiver | quick-change barrel: unlocks and slides forward |
 | gl_guard | fixed |  |  |  | gl_mount |  |
 | feed_cover | hinge | (48, 0, 4.5) | (0, 1, 0) | 0 to 80 deg | receiver | hinged at its front; the latch at the back is the grab point; opens rear end up |
 | rear_sight | fixed |  |  |  | feed_cover | rides on the cover |
 | charging_handle | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | right side; pulled back to rack, then forward |
 | handguard | fixed |  |  |  | receiver | the off hand rests here |
 | gl_mount | fixed |  |  |  | handguard | launcher breech block, rail mount |
+| gl_tube | slide |  | (1, 0, 0) | 0 to 11 units | gl_mount | slides forward to open the breech (M203) |
 | front_sight | fixed |  |  |  | barrel |  |
 | carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
 | gl_sight_base | fixed |  |  |  | handguard |  |
