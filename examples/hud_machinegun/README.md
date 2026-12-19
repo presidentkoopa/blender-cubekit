@@ -39,6 +39,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `MODELDEF.hud_machinegun.txt` | A sketch of how it would be attached in BD22 VR Reloaded (not wired in). |
 | `ITERATIONS.md` | The log of every pass. |
 | `COLLISIONS.md` | Parts through parts, per pose (make.py --check). |
+| `export/rsq_mghud_geo.zs` | ZScript constants for the hand reload, written from the rig (pivots, axes, ranges, ramp frames, grab points); compiles in QuestZDoom 17.3. |
 | `export/machinegun_pickup.kvx` | The world pickup as a voxel, from the same design (forge_kvx). |
 | `export/ramps/machinegun_hud_belt_ramp.md3` | The belt (tab + 16 pieces) as one file, 9 frames from a fresh box to the tray. |
 | `renders/` | Milestone renders; `reference/` the old model, measured. |

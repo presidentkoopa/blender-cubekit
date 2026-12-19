@@ -145,6 +145,10 @@ def main(tag='iter'):
         r = [vc.sight_check(rig, pd[n], n, v) for v in ((-35, 25), (215, 35))]
         txt = ['yes' if ok else 'no: behind %s' % prt for prt, ok in r]
         sight.append('| %s | %s | %s | %s |' % (n, rig.grabs[n][0], txt[0], txt[1]))
+    with open(os.path.join(HERE, 'export', 'rsq_mghud_geo.zs'), 'w') as fh:
+        fh.write(forge_md3.zscript_geo(rig, 'RSQ_MGHudGeo', TO_GAME, source='examples/hud_machinegun (CubeKit)', ramps={
+            'feed_cover': (9, 0.0, 10.0), 'charging_handle': (7, 0.0, 2.0), 'bolt': (7, 0.0, 2.0),
+            'gl_tube': (6, 0.0, mg.GL_TRAVEL / 5), 'trigger': (3, 0.0, 5.0)}))
     with open(os.path.join(HERE, 'VRCHECK.md'), 'w') as fh:
         fh.write('# HUD Machinegun: VR grab check (written by make.py with forge_vrcheck.py)\n\n'
                  'One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the part centre between '

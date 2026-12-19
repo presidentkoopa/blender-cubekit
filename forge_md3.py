@@ -166,3 +166,46 @@ def modeldef(rig, cls, path, name, place, layers, clear='rsr_clear.png', only=No
             out.append('\tFrameIndex %s %s 0 %d' % (sprite, letter, f))
         out.append('}')
     return '\n'.join(out) + '\n'
+
+
+def zscript_geo(rig, cls, xform=None, ramps=None, source=''):
+    """ZScript constants for the game's hand reload, written from the rig so model and code never disagree: every
+    moving part's pivot, axis and range, and every grab point, in the exported MD3's own units and frame (after
+    `xform`). ramps: {part: (frames, first value, step)} for the ramp files. The reload code turns these into the
+    controller's space through the gun's MODELDEF placement (as BD22 VR Reloaded's rsr_m203_geo.zs numbers are)."""
+    X = np.eye(4) if xform is None else xform
+
+    def v3(p):
+        q = X[:3, :3] @ np.asarray(p, float) + X[:3, 3]
+        return '{%.3f, %.3f, %.3f}' % tuple(np.round(q, 3) + 0.0)
+
+    flip = np.linalg.det(X[:3, :3]) < 0
+
+    def d3(a, hinge=False):
+        # a mirroring xform turns a turn's sense around: a hinge's axis flips with it, so the same angle still opens
+        q = X[:3, :3] @ np.asarray(a, float)
+        if hinge and flip:
+            q = -q
+        q = q / (np.linalg.norm(q) or 1.0) + 0.0          # + 0.0: no '-0.0000'
+        return '{%.4f, %.4f, %.4f}' % tuple(np.round(q, 4) + 0.0)
+
+    out = ['// written by CubeKit forge_md3.zscript_geo%s. Units and frame: the exported MD3\'s own.' %
+           (' from ' + source if source else ''), 'class %s abstract play' % cls, '{']
+    for p in rig.order:
+        j = rig.joints[p]
+        if j.kind not in ('hinge', 'slide'):
+            continue
+        n = p.upper()
+        out.append('\t// %s: %s%s' % (p, j.kind, (' - ' + j.note) if j.note else ''))
+        if j.kind == 'hinge':
+            out.append('\tstatic const double %s_PIVOT[] = %s;' % (n, v3(j.pivot)))
+        out.append('\tstatic const double %s_AXIS[] = %s;' % (n, d3(j.axis, j.kind == 'hinge')))
+        out.append('\tconst %s_MIN = %.3f;\t// %s' % (n, j.limits[0], 'degrees' if j.kind == 'hinge' else 'units'))
+        out.append('\tconst %s_MAX = %.3f;' % (n, j.limits[1]))
+        if ramps and p in ramps:
+            f, v0, st = ramps[p]
+            out.append('\tconst %s_RAMP_FRAMES = %d;\t// ramp frame k = value %.3f + k * %.3f' % (n, f, v0, st))
+    for g, (part, pt, turn, note) in sorted(getattr(rig, 'grabs', {}).items()):
+        out.append('\tstatic const double GRAB_%s[] = %s;\t// on %s (at rest)' % (g.upper(), v3(pt), part))
+    out.append('}')
+    return '\n'.join(out) + '\n'

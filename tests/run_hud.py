@@ -135,6 +135,20 @@ check(g1[2] > g0[2] + 5, 'grab: a grab point on the lid rises with it (%.1f -> %
 ex = exploded(rig2, {}, spread=0.5)
 check(set(ex['_world']) == set(rig2.order), 'exploded: every part placed')
 
+# ZScript numbers from the rig reproduce the written frames, also through a mirroring xform
+import re  # noqa: E402
+X = np.diag([1.0, -1.0, 1.0, 1.0]) @ mat_rotate((0, 1, 0), 30)
+d = tempfile.mkdtemp()
+forge_md3.export(rig, [('shut', {}), ('open', {'lid': 70})], d, 'crate', xform=X, per_part=False)
+z = forge_md3.zscript_geo(rig, 'Crate', X)
+back = md3io.read_md3(open(os.path.join(d, 'crate.md3'), 'rb').read())
+lid = [x for x in back['surfaces'] if x['name'] == 'lid'][0]
+piv = [float(v) for v in re.search(r'LID_PIVOT\[\] = \{([^}]*)\}', z).group(1).split(',')]
+ax = [float(v) for v in re.search(r'LID_AXIS\[\] = \{([^}]*)\}', z).group(1).split(',')]
+R = mat_rotate(ax, 70, piv)
+err = np.abs(np.array(lid['frames'][0]) @ R[:3, :3].T + R[:3, 3] - np.array(lid['frames'][1])).max()
+check(err < 0.05, 'zscript_geo: pivot and axis turn frame 0 into the open frame (error %.3f), mirrored too' % err)
+
 img = fr.render(rig.pose_tris({'lid': 90}), 30, 20, 128)
 check(int((np.asarray(img) != np.array(fr.BG)).any(2).sum()) > 500, 'the renderer draws the model')
 print('PASS' if not fails else 'FAILED: %d' % len(fails))

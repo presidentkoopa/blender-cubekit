@@ -27,7 +27,8 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
    size, exact face bits; the Machinegun's pickup voxel comes from the same design.)
 5. **The whole reload as a script for the game.** Write the ZScript constants (part pivots, travel, ramp frame
    counts, grab points, snap distances) from the rig, so the VR reload code and the model never disagree. Why: today
-   the numbers in `rsr_m203_geo.zs` are measured by hand from models.
+   the numbers in `rsr_m203_geo.zs` are measured by hand from models. (**Built**: `forge_md3.zscript_geo`, in the
+   MD3's frame; next: also in the controller's frame through the MODELDEF placement, as BD22 VR's port tools do.)
 6. **Grab points as data.** `rig.grab('feed_cover', at=(25, 0, 5), radius=3, kind='pinch')`: drawn on check
    renders as markers, written to the game script (5), and checked (size, reach from the grip, not hidden behind
    another part in the player's view). Why: "can a hand find it" is the whole question for VR. (**Built**, a first
