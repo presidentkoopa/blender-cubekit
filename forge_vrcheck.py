@@ -49,3 +49,12 @@ def report(rig, grabs, grip, travels=None, poses=None):
         rows.append('| %s | %s | %.1f x %.1f x %.1f | %.1f | %.1f | %s | %s |' % (
             part, who, size[0], size[1], size[2], mid, np.linalg.norm(c - g), tr, ok))
     return '\n'.join(rows)
+
+
+def sight_check(rig, pose, grab, view=(-35.0, 25.0), size=480):
+    """Can the player SEE a grab point from the usual place (behind, right, above)? Renders the pose and looks at the
+    pixel under the grab point: -> (part drawn there, True if the grab point is the front-most thing there)."""
+    import forge_render as fr
+    tris = rig.pose_tris(pose)
+    _, seen = fr.render(tris, view[0], view[1], size, return_ids=True)
+    return seen(rig.grab_point(grab, pose))

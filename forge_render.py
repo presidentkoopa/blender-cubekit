@@ -73,9 +73,10 @@ def _rot(yaw, pitch):
 
 
 def render(tris, yaw=0.0, pitch=0.0, size=512, bounds=None, pad=0.06, bg=BG, outline=True, aspect=1.0,
-           return_bounds=False):
+           return_bounds=False, return_ids=False):
     """tris: [(p0, p1, p2, rgb, part)]. bounds: (sx0, sx1, sz0, sz1) screen box in model units, to frame several
-    pictures alike (pass the same bounds for every pose). Returns a PIL image (and the bounds when asked)."""
+    pictures alike (pass the same bounds for every pose). Returns a PIL image (and the bounds when asked; with
+    return_ids also a function point -> the part seen at that point's pixel, and whether the point is in front)."""
     W, H = int(size), int(size * aspect)
     img = np.zeros((H, W, 3), np.uint8)
     img[:] = bg
@@ -137,6 +138,15 @@ def render(tris, yaw=0.0, pitch=0.0, size=512, bounds=None, pad=0.06, bg=BG, out
             edge[dy:, dx:] |= e & (b > a) & filled[dy:, dx:] | e & ~filled[:H - dy, :W - dx] & filled[dy:, dx:]
         img[edge] = (img[edge] * 0.35).astype(np.uint8)
     im = Image.fromarray(img)
+    if return_ids:
+        def seen(p, tol=0.6):
+            c = R @ np.asarray(p, float)
+            x, y = int((c[0] - sx0) * kx), int((sz1 - c[2]) * kz)
+            if not (0 <= x < W and 0 <= y < H):
+                return None, False
+            i = idb[y, x]
+            return (tris[i][4] if i >= 0 else None), bool(c[1] <= zb[y, x] + tol)
+        return (im, bounds, seen) if return_bounds else (im, seen)
     return (im, bounds) if return_bounds else im
 
 

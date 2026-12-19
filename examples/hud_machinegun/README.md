@@ -92,6 +92,10 @@ VR reload (`zscript/rsr/`) already does the box as one step (`RSR_Box` in Machin
 | L2. Round in | Take a 40 mm round from the pouch, nose into the breech, push. | The round follows into the tube (frames 12-13). | Load sound. |
 | L3. Launcher shut | Pull the tube back. | It locks under 6% of its travel. | Close clunk. |
 
+Seeing it: the box and belt work is on the gun's LEFT, out of sight from the usual right-hand view (VRCHECK.md, sight
+table); in VR the player rolls the gun to the right to load it, as real gunners do, so a slight automatic roll while
+the cover is up would help. The launcher is held from below and is worked by feel: its steps want clear clicks.
+
 What makes it feel natural: every step is a part that **follows the hand** (no canned animation), each part has a
 clear grab point that is bigger than 2 cm and bright or shaped to be found by feel, and steps can be done in any order
 that a real gun allows (top up the belt without changing the box, charge without reloading). The counters stay as they

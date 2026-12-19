@@ -152,6 +152,24 @@ class Rig:
             tris.append((pts[0], pts[2], pts[3], rgb, part))
         return tris
 
+    # ---------------------------------------------------------------- grab points (where a hand works a part)
+    def grab(self, name, part, point, yaw=0.0, pitch=0.0, roll=0.0, note=''):
+        """A named place a hand takes hold of: on `part`, at `point` in that part's REST frame, the hand turned
+        (yaw about z, pitch about y, roll about x; roll 0 = palm down, 90 = palm toward +y, -90 toward -y, 180 up).
+        It rides the part in every pose."""
+        if not hasattr(self, 'grabs'):
+            self.grabs = {}
+        self.grabs[name] = (part, tuple(point), (yaw, pitch, roll), note)
+
+    def grab_mat(self, name, pose):
+        """The 4x4 that puts a hand (palm centre at its origin) on grab point `name` in a pose."""
+        part, p, (yaw, pitch, roll), _ = self.grabs[name]
+        m = mat_translate(p) @ mat_rotate((0, 0, 1), yaw) @ mat_rotate((0, 1, 0), pitch) @ mat_rotate((1, 0, 0), roll)
+        return self.world(pose, part) @ m
+
+    def grab_point(self, name, pose):
+        return self.grab_mat(name, pose)[:3, 3]
+
     def table(self):
         """Markdown table of every part's joint: what moves, round what, how far."""
         rows = ['| Part | Moves | Pivot (x, y, z) | Axis | Range | Parent | Note |', '| --- | --- | --- | --- | --- | --- | --- |']

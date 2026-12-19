@@ -136,11 +136,25 @@ def main(tag='iter'):
     travels = {'carry_handle': ('idle', 'barrel_change'), 'feed_cover': ('idle', 'cover_open'), 'ammo_box': ('idle', 'box_out'),
                'belt_tab': ('box_in', 'belt_in_tray'), 'charging_handle': ('idle', 'handle_back'),
                'gl_tube': ('idle', 'gl_open'), 'gl_round': ('gl_round_in', 'gl_loaded')}
+    import hands
+    hands.register(rig)
+    sight = ['| Step | Hand on | Seen from behind-right (player) | Seen from behind-left |', '| --- | --- | --- | --- |']
+    for n, _ in P:
+        if n not in rig.grabs:
+            continue
+        r = [vc.sight_check(rig, pd[n], n, v) for v in ((-35, 25), (215, 35))]
+        txt = ['yes' if ok else 'no: behind %s' % prt for prt, ok in r]
+        sight.append('| %s | %s | %s | %s |' % (n, rig.grabs[n][0], txt[0], txt[1]))
     with open(os.path.join(HERE, 'VRCHECK.md'), 'w') as fh:
         fh.write('# HUD Machinegun: VR grab check (written by make.py with forge_vrcheck.py)\n\n'
                  'One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the part centre between '
                  'the two poses named in make.py, and its direction in the design frame (x muzzle, y left, z up).'
-                 '\n\n' + vc.report(rig, grabs, 'pistol_grip', travels, pd) + '\n')
+                 '\n\n' + vc.report(rig, grabs, 'pistol_grip', travels, pd) + '\n\n'
+                 '## Can the player see where the hand goes? (forge_vrcheck.sight_check)\n\n'
+                 'The off hand\'s grab point (hands.py, as rig grab points) in each step, looked at from the usual '
+                 'places. "no" is not a fault by itself (a hand finds the launcher tube by feel, and the player can '
+                 'turn the gun), but every "no" is a step to give a sound or a haptic click.\n\n'
+                 + '\n'.join(sight) + '\n')
     # parts through parts, every pose (forge_rig.collisions)
     import forge_rig
     if not CHECK:

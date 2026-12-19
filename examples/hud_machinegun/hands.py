@@ -73,9 +73,17 @@ def grabs(rig):
     }
 
 
+def register(rig):
+    """The grab points as rig data (forge_rig.grab), one per pose."""
+    for name, (part, p, yaw, pitch, roll) in grabs(rig).items():
+        rig.grab(name, part, p, yaw, pitch, roll)
+    return rig
+
+
 def off_hand(rig, name, pose):
-    part, p, yaw, pitch, roll = grabs(rig).get(name, grabs(rig)['idle'])
-    return rig.world(pose, part) @ at(p, yaw, pitch, roll)
+    if not getattr(rig, 'grabs', None):
+        register(rig)
+    return rig.grab_mat(name if name in rig.grabs else 'idle', pose)
 
 
 def add_hands(rig):

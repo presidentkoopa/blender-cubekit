@@ -14,3 +14,27 @@ One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the par
 | gl_tube | off hand round the tube: push forward | 28.0 x 7.0 x 7.0 | 7.0 | 51.8 | 11.0 toward (+1.00, +0.00, +0.00) | ok |
 | gl_round | off hand: a 40 mm round from the belt pouch | 8.0 x 4.5 x 4.5 | 4.5 | 40.3 | 4.0 toward (+1.00, +0.00, +0.00) | ok |
 | carry_handle | off hand (barrel change) | 9.8 x 2.5 x 8.0 | 8.0 | 35.1 | 30.0 toward (+1.00, +0.00, +0.00) | ok |
+
+## Can the player see where the hand goes? (forge_vrcheck.sight_check)
+
+The off hand's grab point (hands.py, as rig grab points) in each step, looked at from the usual places. "no" is not a fault by itself (a hand finds the launcher tube by feel, and the player can turn the gun), but every "no" is a step to give a sound or a haptic click.
+
+| Step | Hand on | Seen from behind-right (player) | Seen from behind-left |
+| --- | --- | --- | --- |
+| idle | handguard | no: behind barrel | yes |
+| fire | handguard | no: behind barrel | yes |
+| cover_open | feed_cover | yes | yes |
+| box_out | ammo_box | no: behind ammo_box | yes |
+| box_coming_in | ammo_box | no: behind trigger_guard | yes |
+| box_in | ammo_box | no: behind trigger_guard | yes |
+| belt_lifted | belt_tab | yes | yes |
+| belt_in_tray | belt_tab | yes | yes |
+| cover_closed | feed_cover | yes | yes |
+| handle_back | charging_handle | yes | no: behind feed_cover |
+| handle_home | charging_handle | yes | no: behind feed_cover |
+| gl_open | gl_tube | no: behind gl_tube | no: behind gl_tube |
+| gl_round_in | gl_round | no: behind gl_round | yes |
+| gl_loaded | gl_tube | no: behind gl_tube | no: behind gl_tube |
+| gl_closed | gl_tube | no: behind gl_tube | no: behind gl_tube |
+| barrel_change | carry_handle | yes | yes |
+| handle_folded | handguard | no: behind barrel | yes |
