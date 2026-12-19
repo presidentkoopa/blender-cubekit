@@ -24,7 +24,8 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
    the control points instead of straight runs, and pieces that bend at their joints.)
 4. **A Blender-free KVX exporter** (`forge_kvx.py`: quarter cube = one voxel, palette to 254, pivot). Why: the same
    design could ship as a pickup voxel and a HUD model; the pickup work had to write its own. (**Built**: any voxel
-   size, exact face bits; the Machinegun's pickup voxel comes from the same design.)
+   size, exact face bits, `depth=` to press a pickup flat like the pack's; the Machinegun's pickup voxel comes from the
+   same design.)
 5. **The whole reload as a script for the game.** Write the ZScript constants (part pivots, travel, ramp frame
    counts, grab points, snap distances) from the rig, so the VR reload code and the model never disagree. Why: today
    the numbers in `rsr_m203_geo.zs` are measured by hand from models. (**Built**: `forge_md3.zscript_geo`, in the

@@ -42,10 +42,33 @@ def voxels(model, unit=0.25):
     return out
 
 
-def write(model, path, unit=0.25, pivot='bottom'):
+def squash(vox, depth):
+    """Make a voxel model at most `depth` voxels thick in y (side to side), keeping what shows from each side: the
+    BD voxel pack's weapon pickups are flat (the Machinegun's is ~4 thick), so a CubeKit design meant as a pickup
+    can be pressed to the pack's look (CUBEKIT_NOTES lesson 5, 'max_depth')."""
+    ys = [p[1] for p in vox]
+    y0, y1 = min(ys), max(ys)
+    if y1 - y0 + 1 <= depth:
+        return dict(vox)
+    mid = (y0 + y1) / 2.0
+    k = (depth - 1) / float(y1 - y0)
+    out, far = {}, {}
+    for (x, y, z), c in vox.items():
+        ny = int(round((y - mid) * k + (depth - 1) / 2.0))
+        key = (x, ny, z)
+        d = abs(y - mid)                       # the voxel furthest out wins: it is the one seen from that side
+        if key not in out or d > far[key]:
+            out[key], far[key] = c, d
+    return out
+
+
+def write(model, path, unit=0.25, pivot='bottom', depth=None):
     """pivot: 'bottom' (bottom centre, things that stand on the floor), 'centre', or (x, y, z) in voxels from the
-    low corner with z up. -> (size, number of voxels, number of colours)."""
+    low corner with z up. depth: press to at most this many voxels side to side (squash). -> (size, number of
+    voxels, number of colours)."""
     vox = voxels(model, unit)
+    if depth:
+        vox = squash(vox, depth)
     xs = [p[0] for p in vox]
     ys = [p[1] for p in vox]
     zs = [p[2] for p in vox]

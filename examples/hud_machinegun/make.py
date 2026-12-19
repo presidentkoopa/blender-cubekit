@@ -128,6 +128,7 @@ def main(tag='iter'):
     # one design, two models: the world pickup as a voxel (one whole cube = one voxel), forge_kvx
     import forge_kvx
     forge_kvx.write(mg.build(), os.path.join(HERE, 'export', 'machinegun_pickup.kvx'), unit=1.0)
+    forge_kvx.write(mg.build(), os.path.join(HERE, 'export', 'machinegun_pickup_flat.kvx'), unit=1.0, depth=5)  # pack-like
     grabs = {'pistol_grip': 'main hand (always)', 'trigger': 'main index finger (button)',
              'handguard': 'off hand, steadying', 'feed_cover': 'off hand: thumb under the latch at the back, lift',
              'ammo_box': 'off hand: whole hand round the box', 'belt_tab': 'off hand: pinch the starter tab',

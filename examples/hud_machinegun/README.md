@@ -40,7 +40,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `ITERATIONS.md` | The log of every pass. |
 | `COLLISIONS.md` | Parts through parts, per pose (make.py --check). |
 | `export/rsq_mghud_geo.zs` | ZScript constants for the hand reload, written from the rig (pivots, axes, ranges, ramp frames, grab points); compiles in QuestZDoom 17.3. |
-| `export/machinegun_pickup.kvx` | The world pickup as a voxel, from the same design (forge_kvx). |
+| `export/machinegun_pickup.kvx`, `machinegun_pickup_flat.kvx` | The world pickup as a voxel from the same design (forge_kvx), and pressed to 5 voxels thick like the pack's. |
 | `export/ramps/machinegun_hud_belt_ramp.md3` | The belt (tab + 16 pieces) as one file, 9 frames from a fresh box to the tray. |
 | `renders/` | Milestone renders; `reference/` the old model, measured. |
 | `engine_probe/` | The probe pk3 source and the script that shows the export in QuestZDoom. |
@@ -65,6 +65,8 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
 | `renders/i32_hands.png` | Where the hands go, step by step. |
 | `renders/i34_exploded.png` | Exploded: every part its own piece. |
+| `renders/i36_belt.png` | The belt with link tongues: one belt, not loose rounds. |
+| `renders/i39_pickup_flat.png` | Pickup voxels: the pack's, ours, ours pressed flat like the pack's. |
 
 ## The parts (see RIG.md for numbers)
 

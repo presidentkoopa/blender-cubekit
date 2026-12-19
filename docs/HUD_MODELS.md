@@ -44,7 +44,7 @@ through `forge_bl.py` when you want to hand-edit).
 | `forge_md3.modeldef(...)`, `export(groups=)` | MODELDEF layers from one MD3 by SurfaceSkin; parts grouped into shared surfaces to stay under the engine's 32. |
 | `forge_md3.zscript_geo(rig, cls, xform, ramps)` | ZScript constants for the game's hand reload from the rig: hinge pivots and axes, slide directions, ranges, ramp frame counts, grab points, in the exported MD3's frame (a mirroring export flips hinge axes so the angles still mean the same). Tested: the numbers turn the exported rest frame into the exported pose. |
 | `forge_rig.exploded(rig, pose, spread, lift)` | An exploded view (parts placed directly via the pose's `'_world'`): shows every part is its own piece. |
-| `forge_kvx.py` | A forge.Model to a KVX voxel with no Blender, any voxel size (`unit=0.25`: a quarter cube per voxel; `unit=1.0`: a whole cube, colour by majority), exact slab face bits, pivot `bottom` / `centre`. The same design gives the HUD model and the world pickup. |
+| `forge_kvx.py` | A forge.Model to a KVX voxel with no Blender, any voxel size (`unit=0.25`: a quarter cube per voxel; `unit=1.0`: a whole cube, colour by majority), exact slab face bits, pivot `bottom` / `centre`, `depth=N` to press it flat like the BD voxel pack's weapon pickups. The same design gives the HUD model and the world pickup. |
 | `tests/run_hud.py` | Checks all of the above on a small hinged box, no Blender. |
 
 ## How to build one

@@ -103,6 +103,8 @@ nb, X, Y, Z = _st.unpack_from('<4i', data, 0)
 check((X, Y, Z) == size and nb == len(data) - 4 - 768, 'kvx: size %r and byte count match' % (size,))
 check(ncol <= 255 and data[-768:][:3] != b'' , 'kvx: palette written (%d colours)' % ncol)
 size1, _, _ = forge_kvx.write(m, os.path.join(d, 'crate1.kvx'), unit=1.0)
+sizef, _, _ = forge_kvx.write(m, os.path.join(d, 'cratef.kvx'), unit=0.25, depth=5)
+check(sizef[1] == 5 and sizef[0] == size[0], 'kvx: depth=5 presses it to 5 voxels side to side (%r)' % (sizef,))
 check(size1[0] * 4 == size[0], 'kvx: a whole cube per voxel is a quarter as long (%d vs %d)' % (size1[0], size[0]))
 
 # chain and tween
