@@ -416,8 +416,8 @@ def machinegun_rig():
     rig.fixed('handguard', 'receiver', 'the off hand rests here')
     rig.slide('barrel', (1, 0, 0), (0, 30), 'receiver', 'quick-change barrel: unlocks and slides forward')
     rig.fixed('front_sight', 'barrel')
-    rig.hinge('carry_handle', (58.75, 0, 4.0), (0, 1, 0), (-95, 0), 'barrel',
-              'folds down along the barrel; the barrel-change grab point')
+    rig.hinge('carry_handle', (58.75, 1.0, 4.0), (1, 0, 0), (-90, 0), 'barrel',
+              'folds down to the left, out of the sight line; the barrel-change grab point')
     rig.free('ammo_box', note='detachable: unhooks at its front latch, drops down and out',
              pivot=((BOX[0] + BOX[1]) / 2, (BOX[2] + BOX[3]) / 2, (BOX[4] + BOX[5]) / 2))
     rig.fixed('gl_mount', 'handguard', 'launcher breech block, rail mount')
@@ -501,6 +501,10 @@ def poses():
     P.append(('gl_round_in', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL - 4.0, 0, 0)), '_hide': ['belt_tab']}))
     P.append(('gl_loaded', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL, 0, 0)), '_hide': ['belt_tab']}))
     P.append(('gl_closed', {'bolt': CH_TRAVEL, '_hide': hide_gl}))
+    # the barrel change: the carry handle is the grip, the barrel group slides out forward (the gas tube runs in its
+    # own channel through the handguard, so nothing collides); and the handle folded out of the sight line
+    P.append(('barrel_change', {'barrel': 30.0, 'bolt': CH_TRAVEL, '_hide': hide_gl}))
+    P.append(('handle_folded', {'carry_handle': -90.0, '_hide': hide_gl}))
     for name, p in P:                   # the leaf sight lies folded out of the way except while the launcher is used
         if not name.startswith('gl_'):
             p.setdefault('gl_sight', -90)
@@ -513,22 +517,15 @@ def poses():
 
 
 def solids(rig):
-    """inside(x, y, z) per part in its rest frame, for forge_rig.collisions."""
+    """Each part's cells (forge_rig.Occupancy) in its rest frame, for the collision check."""
+    from forge_rig import Occupancy
     out = {}
-    m = rig.model
     for part in rig.order:
         if part in rig.templates:
             t, rest = rig.templates[part]
-            inv = np.linalg.inv(rest)
-
-            def f(x, y, z, t=t, inv=inv):
-                p = inv[:3, :3] @ np.array([x, y, z]) + inv[:3, 3]
-                return t.at(*p) is not None
+            out[part] = Occupancy(t, t.faces()[0][0] if t.faces() else part, rest)
         else:
-            def f(x, y, z, part=part):
-                v = m.at(x, y, z)
-                return v is not None and v[2] == part
-        out[part] = f
+            out[part] = Occupancy(rig.model, part)
     return out
 
 

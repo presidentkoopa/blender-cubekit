@@ -264,3 +264,77 @@ def collisions(rig, pose, solids, step=0.5, ignore=(), depth=0.2, where=False):
                         else:
                             hits[key] = hits.get(key, 0) + 1
     return hits
+
+
+class Occupancy:
+    """A part's cells as a boolean grid of quarter cubes, for fast collision tests (many points at once).
+    Occupancy(model, part, rest=None): the cells of forge part `part` of `model`; rest: the 4x4 that placed this
+    model in the rig (an instanced template, e.g. a belt piece), so points are taken back through its inverse."""
+    def __init__(self, model, part, rest=None):
+        import forge
+        F = forge.FINE
+        cells = []
+        for cell, v in model.full.items():
+            if v[2] == part:
+                cells += [(cell[0] * F + i, cell[1] * F + j, cell[2] * F + k)
+                          for i in range(F) for j in range(F) for k in range(F)]
+        for cell, sub in model.fine.items():
+            for (i, j, k), v in sub.items():
+                if v[2] == part:
+                    cells.append((cell[0] * F + i, cell[1] * F + j, cell[2] * F + k))
+        self.F = F
+        self.inv = None if rest is None else np.linalg.inv(rest)
+        if not cells:
+            self.lo = np.zeros(3, int)
+            self.grid = np.zeros((1, 1, 1), bool)
+            return
+        c = np.array(cells)
+        self.lo = c.min(0)
+        hi = c.max(0)
+        self.grid = np.zeros(hi - self.lo + 1, bool)
+        self.grid[tuple((c - self.lo).T)] = True
+
+    def contains(self, pts):
+        """pts (n, 3) in the part's rest frame -> (n,) bool."""
+        p = np.asarray(pts, float)
+        if self.inv is not None:
+            p = p @ self.inv[:3, :3].T + self.inv[:3, 3]
+        q = np.floor(p * self.F).astype(int) - self.lo
+        ok = np.all((q >= 0) & (q < np.array(self.grid.shape)), axis=1)
+        out = np.zeros(len(p), bool)
+        out[ok] = self.grid[tuple(q[ok].T)]
+        return out
+
+    def __call__(self, x, y, z):
+        return bool(self.contains([[x, y, z]])[0])
+
+
+def collisions_fast(rig, pose, solids, step=0.5, ignore=(), depth=0.2):
+    """collisions() for Occupancy solids, vectorised: the same answer in a fraction of the time."""
+    ign = {tuple(sorted(p)) for p in ignore}
+    hidden = set(pose.get('_hide', ()))
+    inv = {p: np.linalg.inv(rig.world(pose, p)) for p in solids}
+    samples = {}
+    for part, pts, d, rgb in rig.posed_faces(pose):
+        if part in hidden:
+            continue
+        p0, p1, p3 = (np.asarray(pts[i], float) for i in (0, 1, 3))
+        nu = max(1, int(np.linalg.norm(p1 - p0) / step))
+        nw = max(1, int(np.linalg.norm(p3 - p0) / step))
+        a = (np.arange(nu) + 0.5) / nu
+        b = (np.arange(nw) + 0.5) / nw
+        A, B = np.meshgrid(a, b, indexing='ij')
+        q = p0 + (p1 - p0) * A.reshape(-1, 1) + (p3 - p0) * B.reshape(-1, 1) - np.asarray(d, float) * depth
+        samples.setdefault(part, []).append(q)
+    hits = {}
+    for part, qs in samples.items():
+        Q = np.concatenate(qs)
+        for other, occ in solids.items():
+            if other == part or other in hidden or tuple(sorted((part, other))) in ign:
+                continue
+            m = inv[other]
+            n = int(occ.contains(Q @ m[:3, :3].T + m[:3, 3]).sum())
+            if n:
+                key = tuple(sorted((part, other)))
+                hits[key] = hits.get(key, 0) + n
+    return hits

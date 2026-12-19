@@ -1,7 +1,7 @@
 # HUD Machinegun: parts, pivots and ranges (written by make.py)
 
 Units are game units in the design frame (x = butt to muzzle, y = left, z = up, bore at y = z = 0).
-Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted, 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed.
+Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted, 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed, 15 barrel_change, 16 handle_folded.
 
 | Part | Moves | Pivot (x, y, z) | Axis | Range | Parent | Note |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | gl_mount | fixed |  |  |  | handguard | launcher breech block, rail mount |
 | gl_tube | slide |  | (1, 0, 0) | 0 to 11 units | gl_mount | slides forward to open the breech (M203) |
 | front_sight | fixed |  |  |  | barrel |  |
-| carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
+| carry_handle | hinge | (58.75, 1, 4) | (1, 0, 0) | -90 to 0 deg | barrel | folds down to the left, out of the sight line; the barrel-change grab point |
 | gl_sight_base | fixed |  |  |  | handguard |  |
 | gl_sight | hinge | (64, 4, -1.5) | (1, 0, 0) | -90 to 0 deg | gl_sight_base | leaf sight: lies along the gun, flips out sideways to stand up for a lob |
 | gl_trigger | hinge | (54.25, 0, -9.5) | (0, 1, 0) | 0 to 14 deg | gl_mount |  |

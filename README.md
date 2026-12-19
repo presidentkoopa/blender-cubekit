@@ -95,6 +95,11 @@ Every button and key, with what Blender's own keys moved to: [docs/HOTKEYS.md](d
   adding and removing cubes, and a colour palette. Edits live in the editing copy; turning an
   edited copy back into a game model is not built yet. The exporter covers GZDoom only.
 
+- 2026-12-19 (branch `hud-machinegun`): **HUD models with no Blender**: a rig of hinged and sliding parts, reload
+  poses and in-betweens, belts along paths, collision and VR grab checks, a software renderer, MD3 export (frames =
+  poses, layers by SurfaceSkin), KVX export. Worked example: BD22's Machinegun, belt-fed, 41 parts, 17 poses, shown
+  in QuestZDoom 17.3. See [docs/HUD_MODELS.md](docs/HUD_MODELS.md) and [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
+
 ## Credits
 
 - Directed by **Tefa**, whose descriptions of what a model should look like and how a hand holds a

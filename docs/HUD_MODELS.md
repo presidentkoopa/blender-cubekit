@@ -37,7 +37,9 @@ through `forge_bl.py` when you want to hand-edit).
 | `forge_vrcheck.py` | `report(rig, grabs, grip, travels, poses)`: each grab target's size, its middle side (should be 2 or more units, about 2 cm), its distance from the main grip and its travel. |
 | `forge_chain.py` | Strings of identical pieces along a path: `chain_mats(path, pitch, count, across)` gives a 4x4 per piece (a belt's rounds, a chain's links), `plane_path`, `sag` (a hanging curve), `chain_pose` (the rig value for a piece on a new path). |
 | `forge_rig.tween(rig, a, b, t)` | In-betweens: hinges and slides by their value, free parts turned part way (slerp) about their own pivot, so a swinging part swings. `blend_mats` underneath. |
-| `forge_rig.collisions(rig, pose, solids, ignore)` | Parts that pass through other parts in a pose (face samples pushed inward, tested against the other part's cells); `where=True` gives the spots. Found 13 real faults on the Machinegun in one run. |
+| `forge_rig.collisions(rig, pose, solids, ignore)` | Parts that pass through other parts in a pose (face samples pushed inward, tested against the other part's cells); `where=True` gives the spots. Found 13 real faults on the Machinegun in one run. `Occupancy(model, part, rest)` + `collisions_fast` do the same about 60 times faster (0.2 s a pose). |
+| `forge_chain.even`, `blend_paths` | A belt between two lies blended by its path, so every in-between is still a belt. |
+| `forge_md3.modeldef(...)`, `export(groups=)` | MODELDEF layers from one MD3 by SurfaceSkin; parts grouped into shared surfaces to stay under the engine's 32. |
 | `forge_kvx.py` | A forge.Model to a KVX voxel with no Blender, any voxel size (`unit=0.25`: a quarter cube per voxel; `unit=1.0`: a whole cube, colour by majority), exact slab face bits, pivot `bottom` / `centre`. The same design gives the HUD model and the world pickup. |
 | `tests/run_hud.py` | Checks all of the above on a small hinged box, no Blender. |
 

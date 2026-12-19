@@ -19,3 +19,5 @@ Face samples every 0.5 units pushed 0.2 inward; a sample inside another part is 
 | gl_round_in | none |
 | gl_loaded | none |
 | gl_closed | none |
+| barrel_change | none |
+| handle_folded | none |

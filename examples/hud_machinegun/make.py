@@ -133,7 +133,7 @@ def main(tag='iter'):
              'ammo_box': 'off hand: whole hand round the box', 'belt_tab': 'off hand: pinch the starter tab',
              'charging_handle': 'off hand: hook and pull back', 'gl_tube': 'off hand round the tube: push forward',
              'gl_round': 'off hand: a 40 mm round from the belt pouch', 'carry_handle': 'off hand (barrel change)'}
-    travels = {'feed_cover': ('idle', 'cover_open'), 'ammo_box': ('idle', 'box_out'),
+    travels = {'carry_handle': ('idle', 'barrel_change'), 'feed_cover': ('idle', 'cover_open'), 'ammo_box': ('idle', 'box_out'),
                'belt_tab': ('box_in', 'belt_in_tray'), 'charging_handle': ('idle', 'handle_back'),
                'gl_tube': ('idle', 'gl_open'), 'gl_round': ('gl_round_in', 'gl_loaded')}
     with open(os.path.join(HERE, 'VRCHECK.md'), 'w') as fh:
@@ -148,7 +148,7 @@ def main(tag='iter'):
     S = mg.solids(rig)
     lines = []
     for n, p in P:
-        h = forge_rig.collisions(rig, p, S, ignore=mg.NESTED)
+        h = forge_rig.collisions_fast(rig, p, S, ignore=mg.NESTED)
         lines.append('| %s | %s |' % (n, ', '.join('%s / %s (%d)' % (a, b, k) for (a, b), k in sorted(h.items())) or 'none'))
     with open(os.path.join(HERE, 'COLLISIONS.md'), 'w') as fh:
         fh.write('# HUD Machinegun: parts through parts, per pose (written by make.py with forge_rig.collisions)\n\n'

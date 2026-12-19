@@ -5,7 +5,8 @@
 
 // ---------------------------------------------------------------- A: drop-in, one file, a frame per pose
 // Poses (frames): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted,
-// 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed
+// 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed,
+// 15 barrel_change, 16 handle_folded
 Model Machinegun
 {
 	Path "models/bd/Machinegun_hud"
