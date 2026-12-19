@@ -64,4 +64,5 @@ class RSQ_MGHudGeo abstract play
 	static const double GRAB_HANDLE_FOLDED[] = {56.768, -3.900, -40.984};	// on handguard (at rest)
 	static const double GRAB_HANDLE_HOME[] = {38.986, 5.500, -25.376};	// on charging_handle (at rest)
 	static const double GRAB_IDLE[] = {56.768, -3.900, -40.984};	// on handguard (at rest)
+	static const double GRAB_OLD_BELT_OUT[] = {35.098, -0.250, -16.923};	// on belt_00 (at rest)
 }

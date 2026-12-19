@@ -485,6 +485,10 @@ def poses():
     p['_hide'] = ['gl_round', 'belt_tab', 'belt_00']
     P.append(('fire', p))
     P.append(('cover_open', {'feed_cover': 78, '_hide': hide_gl}))
+    # the old belt end lifted out of the tray first (by its last round), so the box can come away clean
+    p = _belt_pose({'feed_cover': 78}, 'lift', None)
+    p['_hide'] = hide_gl
+    P.append(('old_belt_out', p))
     p = _belt_pose({'feed_cover': 78}, 'box', box_out_mat(1.0))
     p['ammo_box'] = box_out_mat(1.0)
     p['_hide'] = hide_gl + ['belt_%02d' % i for i in range(BELT_LINKS)] + ['belt_tab']
@@ -544,7 +548,7 @@ NESTED = [('ammo_box', 'belt_%02d' % i) for i in range(BELT_LINKS)] + \
 
 
 # the reload as a film: (pose, frames to get there from the one before)
-TIMELINE = [('idle', 3), ('cover_open', 6), ('box_out', 7), ('box_coming_in', 6), ('box_in', 4), ('belt_lifted', 6),
+TIMELINE = [('idle', 3), ('cover_open', 6), ('old_belt_out', 4), ('box_out', 7), ('box_coming_in', 6), ('box_in', 4), ('belt_lifted', 6),
             ('belt_in_tray', 6), ('cover_closed', 6), ('handle_back', 4), ('handle_home', 4), ('gl_open', 5),
             ('gl_round_in', 5), ('gl_loaded', 4), ('gl_closed', 5), ('idle', 3)]
 

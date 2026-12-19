@@ -95,7 +95,7 @@ Model MGLB	// layer RQMB: ammo_box, belt_tab, belt_00, belt_01, belt_02, belt_03
 	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
 	Scale 1.0 1.0 1.0
 	PitchOffset 34.6
-	FrameIndex RQMB A 0 6
+	FrameIndex RQMB A 0 7
 }
 // written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
 Model MGLH	// layer RQMH: charging_handle, bolt
@@ -128,7 +128,7 @@ Model MGLH	// layer RQMH: charging_handle, bolt
 	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
 	Scale 1.0 1.0 1.0
 	PitchOffset 34.6
-	FrameIndex RQMH A 0 9
+	FrameIndex RQMH A 0 10
 }
 // written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
 Model MGLT	// layer RQMT: gl_tube, gl_round
@@ -161,5 +161,5 @@ Model MGLT	// layer RQMT: gl_tube, gl_round
 	SurfaceSkin 0 23 "machinegun_hud.png"	// gl_round
 	Scale 1.0 1.0 1.0
 	PitchOffset 34.6
-	FrameIndex RQMT A 0 12
+	FrameIndex RQMT A 0 13
 }

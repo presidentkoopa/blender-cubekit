@@ -4,9 +4,9 @@
 // Scale / Offset / angles and the fitted hand (MODELDEF.rsq, fbx_hv_Machinegun_R.md3) apply unchanged.
 
 // ---------------------------------------------------------------- A: drop-in, one file, a frame per pose
-// Poses (frames): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted,
-// 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed,
-// 15 barrel_change, 16 handle_folded
+// Poses (frames): 0 idle, 1 fire, 2 cover_open, 3 old_belt_out, 4 box_out, 5 box_coming_in, 6 box_in, 7 belt_lifted,
+// 8 belt_in_tray, 9 cover_closed, 10 handle_back, 11 handle_home, 12 gl_open, 13 gl_round_in, 14 gl_loaded,
+// 15 gl_closed, 16 barrel_change, 17 handle_folded
 Model Machinegun
 {
 	Path "models/bd/Machinegun_hud"
@@ -27,13 +27,14 @@ Model Machinegun
 	FrameIndex MGN2 A 0 0			// Alt-fire (launcher): the gun at rest
 	// the old reload frames (MGN2 H-Y) would map onto the reload poses 2-14 in order of the old animation:
 	FrameIndex MGN2 H 0 2			// cover up
-	FrameIndex MGN2 J 0 3			// box off
-	FrameIndex MGN2 L 0 5			// new box on, tab out
-	FrameIndex MGN2 N 0 6			// belt lifted
-	FrameIndex MGN2 P 0 7			// belt in the tray
-	FrameIndex MGN2 R 0 8			// cover down
-	FrameIndex MGN2 T 0 9			// handle back
-	FrameIndex MGN2 V 0 10			// handle home
+	FrameIndex MGN2 I 0 3			// old belt end out of the tray
+	FrameIndex MGN2 J 0 4			// box off
+	FrameIndex MGN2 L 0 6			// new box on, tab out
+	FrameIndex MGN2 N 0 7			// belt lifted
+	FrameIndex MGN2 P 0 8			// belt in the tray
+	FrameIndex MGN2 R 0 9			// cover down
+	FrameIndex MGN2 T 0 10			// handle back
+	FrameIndex MGN2 V 0 11			// handle home
 }
 
 // ---------------------------------------------------------------- B0: layers from ONE file (tested in the engine)
@@ -98,4 +99,4 @@ Model Machinegun
 	FrameIndex RQMH G 0 6			// fully back: the click
 }
 // ... the same for RQMB (ammo box), RQMT (launcher tube), RQMR (40 mm round, from parts/machinegun_hud_gl_round.md3
-// frames 12-13) and the belt (parts/machinegun_hud_belt_*.md3 or A's frames 5-7, picked by the hand's lift).
+// frames 13-14) and the belt (parts/machinegun_hud_belt.md3 or A's frames 6-8, picked by the hand's lift).

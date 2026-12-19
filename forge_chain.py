@@ -73,8 +73,31 @@ def even(path, n=64):
     return [p for p, _ in resample(path, L / (n - 1), n)]
 
 
-def blend_paths(a, b, t, n=64):
-    """A path part way from path a to path b (both resampled evenly, point by point): a belt that moves between two
-    lies follows a belt-shaped curve all the way, instead of each piece cutting its own corner."""
-    A, B = even(a, n), even(b, n)
-    return [tuple(pa + (pb - pa) * t) for pa, pb in zip(A, B)]
+def _length(path):
+    P = [np.asarray(p, float) for p in path]
+    return sum(np.linalg.norm(P[i + 1] - P[i]) for i in range(len(P) - 1))
+
+
+def blend_paths(a, b, t, n=64, align='head', step=0.5):
+    """A path part way from path a to path b, point by point: a belt that moves between two lies follows a
+    belt-shaped curve all the way, instead of each piece cutting its own corner.
+    align='head': both resampled evenly (n points). align='tail': matched by distance from their ENDS every `step`
+    (paths that share their tail, a belt folded in a box, keep that part still while the head moves)."""
+    if align == 'head':
+        A, B = even(a, n), even(b, n)
+        return [tuple(pa + (pb - pa) * t) for pa, pb in zip(A, B)]
+    ra, rb = list(reversed(a)), list(reversed(b))
+    L = max(_length(ra), _length(rb))
+    k = int(L / step) + 1
+    A = [p for p, _ in resample(ra, step, k)]
+    B = [p for p, _ in resample(rb, step, k)]
+    # beyond a path's head, carry on along its first direction (resample piles points up at the end otherwise)
+    for P, src in ((A, ra), (B, rb)):
+        Ls = _length(src)
+        for i in range(len(P)):
+            if i * step > Ls:
+                e = np.asarray(src[-1], float)
+                d = e - np.asarray(src[-2], float)
+                d /= (np.linalg.norm(d) or 1.0)
+                P[i] = e + d * (i * step - Ls)
+    return list(reversed([tuple(pa + (pb - pa) * t) for pa, pb in zip(A, B)]))

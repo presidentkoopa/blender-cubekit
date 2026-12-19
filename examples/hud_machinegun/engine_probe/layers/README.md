@@ -7,5 +7,5 @@ cover up, the belt lifted, the charging handle back, the launcher open with a ro
 they make one gun with every hand-driven part in a different place: what a VR reload needs (a PSprite layer per
 part, each layer's frame from its hand). Result: `../../renders/i28_engine_layers_qzdoom17.3.png`.
 
-To run: copy `export/machinegun_hud.md3`, `machinegun_hud.png` and `rsr_clear.png` to `models/mghud/` beside these
+To regenerate after a model change: `python3 make_layers.py`. To run: copy `export/machinegun_hud.md3`, `machinegun_hud.png` and `rsr_clear.png` to `models/mghud/` beside these
 three files, zip, and load after doom2.wad in QuestZDoom 17.3.

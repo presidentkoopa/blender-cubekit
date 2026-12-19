@@ -7,9 +7,9 @@ Model MGPose
 	PitchOffset 34.6
 	FrameIndex MGHU A 0 0
 	FrameIndex MGHU B 0 2
-	FrameIndex MGHU C 0 3
-	FrameIndex MGHU D 0 6
-	FrameIndex MGHU E 0 12
+	FrameIndex MGHU C 0 4
+	FrameIndex MGHU D 0 7
+	FrameIndex MGHU E 0 13
 }
 Model MGOld
 {

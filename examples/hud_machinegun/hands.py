@@ -57,6 +57,7 @@ def grabs(rig):
         'fire': ('handguard', (70.0, 3.9, -3.0), 0, 0, -90),
         'handle_folded': ('handguard', (70.0, 3.9, -3.0), 0, 0, -90),
         'cover_open': ('feed_cover', (21.5, 0.0, 6.0), 0, 0, 0),
+        'old_belt_out': ('belt_00', tuple(np.array(rig.joints['belt_00'].pivot) + (-4.5, 0.0, 1.5)), 0, 0, 0),
         'box_out': ('ammo_box', (43.0, mg.BOX[3] + 0.25, -10.5), 0, 0, -90),
         'box_coming_in': ('ammo_box', (43.0, mg.BOX[3] + 0.25, -10.5), 0, 0, -90),
         'box_in': ('ammo_box', (43.0, mg.BOX[3] + 0.25, -10.5), 0, 0, -90),
@@ -96,7 +97,7 @@ def add_hands(rig):
     return rig
 
 
-VIEWS = {'idle': (150, 20), 'cover_open': (215, 30), 'box_out': (215, 25), 'box_in': (215, 30),
+VIEWS = {'idle': (150, 20), 'cover_open': (215, 30), 'old_belt_out': (215, 35), 'box_out': (215, 25), 'box_in': (215, 30),
          'belt_lifted': (215, 40), 'belt_in_tray': (215, 45), 'cover_closed': (-35, 35), 'handle_back': (-35, 20),
          'gl_open': (-20, -15), 'gl_round_in': (150, 10), 'barrel_change': (-30, 20)}
 

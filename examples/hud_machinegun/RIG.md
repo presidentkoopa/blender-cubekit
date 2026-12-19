@@ -1,7 +1,7 @@
 # HUD Machinegun: parts, pivots and ranges (written by make.py)
 
 Units are game units in the design frame (x = butt to muzzle, y = left, z = up, bore at y = z = 0).
-Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted, 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed, 15 barrel_change, 16 handle_folded.
+Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 idle, 1 fire, 2 cover_open, 3 old_belt_out, 4 box_out, 5 box_coming_in, 6 box_in, 7 belt_lifted, 8 belt_in_tray, 9 cover_closed, 10 handle_back, 11 handle_home, 12 gl_open, 13 gl_round_in, 14 gl_loaded, 15 gl_closed, 16 barrel_change, 17 handle_folded.
 
 | Part | Moves | Pivot (x, y, z) | Axis | Range | Parent | Note |
 | --- | --- | --- | --- | --- | --- | --- |

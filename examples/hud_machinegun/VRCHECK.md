@@ -24,6 +24,7 @@ The off hand's grab point (hands.py, as rig grab points) in each step, looked at
 | idle | handguard | no: behind barrel | yes |
 | fire | handguard | no: behind barrel | yes |
 | cover_open | feed_cover | yes | yes |
+| old_belt_out | belt_00 | yes | yes |
 | box_out | ammo_box | no: behind ammo_box | yes |
 | box_coming_in | ammo_box | no: behind trigger_guard | yes |
 | box_in | ammo_box | no: behind trigger_guard | yes |

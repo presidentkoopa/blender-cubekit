@@ -6,18 +6,18 @@ where every part a reload or a hand touches is its own piece with its own pivot,
 Built for presidentkoopa's BD22 VR Reloaded as an experiment in a more natural VR reload. Game models normally live
 outside this repo; this one stays here as the example.
 
-![hero](renders/i40_hero.png)
+![hero](renders/i43_hero.png)
 
-The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](renders/i40_reload.gif)
+The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](renders/i43_reload.gif)
 
-Where the hands go: ![hands](renders/i40_hands.png)
+Where the hands go: ![hands](renders/i43_hands.png)
 
-Every part its own piece: ![exploded](renders/i40_exploded.png)
+Every part its own piece: ![exploded](renders/i43_exploded.png)
 
 ## Run it
 
 ```
-python3 examples/hud_machinegun/make.py i35 [--nocheck] [--film]   # ~50 s with the checks (+40 s film), no Blender
+python3 examples/hud_machinegun/make.py i43 [--nocheck] [--film]   # ~50 s with the checks (+40 s film), no Blender
 ```
 Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots, ranges) and `VRCHECK.md`.
 `engine_probe/run_probe.sh` shows the export on an actor in QuestZDoom 17.3 (headless rig).
@@ -62,11 +62,11 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i27_beside.png`, `i27_engine_beside_qzdoom17.3.png`, `i28_engine_layers_qzdoom17.3.png` | Mid-way: beside the old model; old and new in the engine; five layers of one MD3 at five frames in the engine. |
 | `renders/i30_poses.png` | All 17 poses, collision-free. |
 | `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
-| `renders/i40_hands.png` | Where the hands go, step by step. |
-| `renders/i40_exploded.png` | Exploded: every part its own piece. |
+| `renders/i43_hands.png` | Where the hands go, step by step. |
+| `renders/i43_exploded.png` | Exploded: every part its own piece. |
 | `renders/i36_belt.png` | The belt with link tongues: one belt, not loose rounds. |
 | `renders/i39_pickup_flat.png` | Pickup voxels: the pack's, ours, ours pressed flat like the pack's. |
-| **`renders/i40_*`** | **Final**: views, poses (17), launcher, hero, beside the old model, export check, the reload GIF (belt blended by its path), hands, exploded, and in QuestZDoom 17.3: beside the old model, and five layers at five frames. |
+| **`renders/i43_*`** | **Final**: views, poses (18), launcher, hero, beside the old model, export check, the reload GIF (belt blended by its path), hands, exploded, and in QuestZDoom 17.3: beside the old model, and five layers at five frames. |
 
 ## The parts (see RIG.md for numbers)
 
@@ -78,7 +78,7 @@ front sight and the **carry handle** (folds down 95 degrees); the **ammo box** (
 tilts 18 degrees, drops away); the **belt**: a starter tab and 16 round-and-link pieces that follow a path for each
 pose (in the tray, lifted, hanging out of a fresh box); the **launcher**: mount and breech block, guard, its own
 trigger, the **tube** (slides 11 forward to open, as the M203), a hinged **leaf sight** and a **40 mm round**; and for the
-fire pose a **spent case** and an **empty link**. 41 parts.
+fire pose a **spent case** and an **empty link**. 41 parts, 18 poses.
 
 ## A more natural reload, as a proposal
 
@@ -89,6 +89,7 @@ VR reload (`zscript/rsr/`) already does the box as one step (`RSR_Box` in Machin
 | Step | The off hand | The gun | Sound / feel |
 | --- | --- | --- | --- |
 | 1. Cover up | Thumb under the **cover latch** (the bright tab at the cover's rear, 19 units from the grip), lift up and forward. | The cover turns about its front hinge, 0 to 80 degrees, following the hand (ramp frame = angle / 10). Past 70: it stays up. Firing is off while it is up. | Latch click at 5 degrees; a stop clunk at 80. |
+| 1b. Old belt out | Lift the end of the old belt out of the tray by its last round and let it hang. | The belt's pieces follow the hand (the old_belt_out pose). | Links rattle. |
 | 2. Box off | Grab the **box** (9 x 8 x 11), pull down. | The box unhooks (tilts 18 degrees about its top-left edge), then follows the hand. The belt end left in the tray goes with it. Let go anywhere: it drops (the old `RSR_MagOut`). | Unhook snap. |
 | 3. New box on | Take a box from the belt pouch (the "Grab ammo with" button, as for magazines); bring its top to the latch block under the receiver, push up. | It seats when within a few units of the seat (as `RSR_Seated`); the tab sticks out of its mouth. | Latch click; the counter refills (`RSQ_Fill_Machinegun`). |
 | 4. Belt up | Pinch the **starter tab** (6.5 x 3, the brightest thing on the belt), lift it up and across. | The belt's 16 links follow a path from the box mouth to the hand (frames 5 to 7, or a ramp of the path). | Links rattle. |

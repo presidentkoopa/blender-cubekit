@@ -111,11 +111,11 @@ Model Machinegun	// layer RQMB: ammo_box, belt_tab, belt_00, belt_01, belt_02, b
 	RollOffset 10.974
 	NoInterpolation
 	FrameIndex RQMB A 0 0
-	FrameIndex RQMB B 0 3
-	FrameIndex RQMB C 0 4
-	FrameIndex RQMB D 0 5
-	FrameIndex RQMB E 0 6
-	FrameIndex RQMB F 0 7
+	FrameIndex RQMB B 0 4
+	FrameIndex RQMB C 0 5
+	FrameIndex RQMB D 0 6
+	FrameIndex RQMB E 0 7
+	FrameIndex RQMB F 0 8
 }
 Model Machinegun	// layer RQMH: charging_handle, bolt
 {
@@ -153,7 +153,7 @@ Model Machinegun	// layer RQMH: charging_handle, bolt
 	RollOffset 10.974
 	NoInterpolation
 	FrameIndex RQMH A 0 0
-	FrameIndex RQMH B 0 9
+	FrameIndex RQMH B 0 10
 }
 Model Machinegun	// layer RQMT: gl_tube, gl_round
 {
@@ -191,7 +191,7 @@ Model Machinegun	// layer RQMT: gl_tube, gl_round
 	RollOffset 10.974
 	NoInterpolation
 	FrameIndex RQMT A 0 0
-	FrameIndex RQMT B 0 11
-	FrameIndex RQMT C 0 12
-	FrameIndex RQMT D 0 13
+	FrameIndex RQMT B 0 12
+	FrameIndex RQMT C 0 13
+	FrameIndex RQMT D 0 14
 }

@@ -7,6 +7,7 @@ Face samples every 0.5 units pushed 0.2 inward; a sample inside another part is 
 | idle | none |
 | fire | none |
 | cover_open | none |
+| old_belt_out | none |
 | box_out | none |
 | box_coming_in | none |
 | box_in | none |
@@ -21,3 +22,9 @@ Face samples every 0.5 units pushed 0.2 inward; a sample inside another part is 
 | gl_closed | none |
 | barrel_change | none |
 | handle_folded | none |
+
+In-betweens (the film's own, make.inbetween: each step swept at 1/4, 2/4, 3/4):
+
+| Between | Hits |
+| --- | --- |
+| all | none |

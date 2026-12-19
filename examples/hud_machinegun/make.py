@@ -169,6 +169,25 @@ def main(tag='iter'):
     for n, p in P:
         h = forge_rig.collisions_fast(rig, p, S, ignore=mg.NESTED)
         lines.append('| %s | %s |' % (n, ', '.join('%s / %s (%d)' % (a, b, k) for (a, b), k in sorted(h.items())) or 'none'))
+    # and the in-betweens: every step of the reload film, swept in quarters
+    pd = dict(P)
+    sweep = []
+    prev = None
+    for name, _ in mg.TIMELINE:
+        if prev is not None and prev != name:
+            for k in (1, 2, 3):
+                f = inbetween(rig, pd[prev], pd[name], k / 4)
+                h = forge_rig.collisions_fast(rig, f, S, ignore=mg.NESTED)
+                if h:
+                    sweep.append('| %s -> %s, %d/4 | %s |' % (prev, name, k, ', '.join(
+                        '%s / %s (%d)' % (a, b, n) for (a, b), n in sorted(h.items()))))
+        prev = name
+    lines.append('')
+    lines.append('In-betweens (the film\'s own, make.inbetween: each step swept at 1/4, 2/4, 3/4):')
+    lines.append('')
+    lines.append('| Between | Hits |')
+    lines.append('| --- | --- |')
+    lines += sweep or ['| all | none |']
     with open(os.path.join(HERE, 'COLLISIONS.md'), 'w') as fh:
         fh.write('# HUD Machinegun: parts through parts, per pose (written by make.py with forge_rig.collisions)\n\n'
                  'Face samples every 0.5 units pushed 0.2 inward; a sample inside another part is a hit. Parts built to '
@@ -188,6 +207,24 @@ def finish(rig, P, tag, t0):
     print('%s: %d parts, %d faces, %d poses, %.1fs' % (tag, len(rig.order), faces, len(P), time.time() - t0))
 
 
+def inbetween(rig, a, b, t):
+    """A frame part way from pose a to pose b: forge_rig.tween, and when the belt changes lie, the belt blended by its
+    PATH (forge_chain.blend_paths) so it stays one belt, the box's move slerped."""
+    import forge_rig
+    import forge_chain
+    f = forge_rig.tween(rig, a, b, t)
+    ba, bb = a.get('_belt', ('fed', None, 0.0)), b.get('_belt', ('fed', None, 0.0))
+    same = ba[0] == bb[0] and abs(ba[2] - bb[2]) < 1e-9 and (
+        (ba[1] is None and bb[1] is None) or (ba[1] is not None and bb[1] is not None and np.allclose(ba[1], bb[1])))
+    if not same:
+        path = forge_chain.blend_paths(mg.belt_path3d(ba[0]), mg.belt_path3d(bb[0]), t, align='tail')
+        ma = ba[1] if ba[1] is not None else np.eye(4)
+        mb = bb[1] if bb[1] is not None else np.eye(4)
+        box = forge_rig.blend_mats(ma, mb, t, rig.joints['ammo_box'].pivot)
+        mg.belt_pose_from_path(f, path, box, ba[2] + (bb[2] - ba[2]) * t)
+    return f
+
+
 def film(rig, P, tag, size=360):
     """The whole reload with in-betweens (forge_rig.tween) as an animated GIF: belt steps seen from behind-left
     above, launcher steps from the right. Also the frames as one MD3 (export/anim/), for an engine test."""
@@ -201,19 +238,7 @@ def film(rig, P, tag, size=360):
             frames += [(name, cur)] * n
         else:
             for k in range(n):
-                t = (k + 1) / n
-                f = forge_rig.tween(rig, prev, cur, t)
-                ba, bb = prev.get('_belt', ('fed', None, 0.0)), cur.get('_belt', ('fed', None, 0.0))
-                same = ba[0] == bb[0] and abs(ba[2] - bb[2]) < 1e-9 and (
-                    (ba[1] is None and bb[1] is None) or
-                    (ba[1] is not None and bb[1] is not None and np.allclose(ba[1], bb[1])))
-                if not same:            # the belt moves: blend its PATH, so it stays a belt all the way
-                    import forge_chain
-                    path = forge_chain.blend_paths(mg.belt_path3d(ba[0]), mg.belt_path3d(bb[0]), t)
-                    ma = ba[1] if ba[1] is not None else np.eye(4)
-                    mb = bb[1] if bb[1] is not None else np.eye(4)
-                    box = forge_rig.blend_mats(ma, mb, t, rig.joints['ammo_box'].pivot)
-                    mg.belt_pose_from_path(f, path, box, ba[2] + (bb[2] - ba[2]) * t)
+                f = inbetween(rig, prev, cur, (k + 1) / n)
                 frames.append((name, f))
         prev = cur
     belt = [f for f in frames if not f[0].startswith('gl_')]
