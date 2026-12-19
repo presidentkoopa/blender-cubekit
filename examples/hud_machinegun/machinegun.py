@@ -21,19 +21,21 @@ from forge_rig import Rig, mat_rotate, mat_translate, frame_from   # noqa: E402
 import forge_chain as fc                            # noqa: E402
 
 # ---------------------------------------------------------------- colours (flat, a handful, as the series' voxels)
-BLACK = (47, 48, 52)          # receiver, stock: the old model's near-black, lifted so its shapes read in a headset
-STEEL = (68, 70, 75)          # cover, barrel parts
+# Measured from the old Machinegun.png by area (iteration 21): body 24-32, grip 64, steel with a blue cast (48, 48, 56),
+# camo (80-88, 72, 56) / (72, 96, 64) / (128, 128, 96). Ours are those, the darks lifted ~10 to read in a headset.
+BLACK = (42, 42, 46)          # receiver, stock: the old model's near-black, lifted so its shapes read in a headset
+STEEL = (62, 64, 72)          # cover, barrel parts
 DARK = (26, 26, 28)           # bores, slots, rubber
-GREY = (86, 86, 84)           # pistol grip (the old model's grey grip)
+GREY = (74, 74, 74)           # pistol grip (the old model's grey grip)
 BRIGHT = (128, 130, 134)      # worn steel: feed tray, bolt face, muzzle
 BRASS = (204, 160, 70)
 COPPER = (176, 96, 52)
 GREENTIP = (78, 140, 66)      # 5.56 mm green tip: one accent that says "rounds" at arm's length
 LINK = (74, 74, 78)
-OLIVE = (94, 100, 58)         # the ammo box: pixel camo in four flat colours, as the old pouch's camo
-TAN = (150, 132, 90)
-BROWN = (92, 68, 44)
-DKGREEN = (54, 66, 40)
+OLIVE = (72, 96, 64)          # the ammo box: pixel camo in four flat colours, as the old pouch's camo
+TAN = (128, 128, 96)
+BROWN = (86, 72, 56)
+DKGREEN = (50, 64, 46)
 WEBBING = (60, 64, 42)
 GL = (42, 43, 46)             # the launcher
 GL_RND = (176, 160, 104)      # 40 mm case

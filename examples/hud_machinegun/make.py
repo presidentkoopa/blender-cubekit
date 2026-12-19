@@ -38,7 +38,7 @@ def ref_tris():
 
     def rot(p):
         x, y, z = p
-        return (x * ca - z * sa, y, x * sa + z * ca - 1.5)
+        return (x * ca - z * sa, -y, x * sa + z * ca - 1.5)      # the old file's -y is the gun's left: our +y
     return [(rot(t[0]), rot(t[1]), rot(t[2]), t[3], t[4]) for t in fr.md3_tris(m, 0, tex)]
 
 
