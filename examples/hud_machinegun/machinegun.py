@@ -34,7 +34,7 @@ TAN = (150, 132, 90)
 BROWN = (92, 68, 44)
 DKGREEN = (54, 66, 40)
 WEBBING = (60, 64, 42)
-GL = (48, 52, 48)             # the launcher
+GL = (38, 40, 40)             # the launcher
 GL_RND = (176, 160, 104)      # 40 mm case
 GL_HEAD = (96, 104, 62)
 YELLOW = (210, 180, 60)
@@ -44,18 +44,18 @@ TAB = (190, 186, 170)         # the belt's starter tab: the thing a hand grabs, 
 RCV_X = (19.0, 57.0)          # receiver
 RCV_W = 2.75                  # half width
 RCV_Z = (-5.0, 4.0)
-TRAY_X = (32.0, 45.0)         # feed tray under the cover
+TRAY_X = (37.0, 47.5)         # feed tray under the cover
 TRAY_Z = 2.0                  # tray floor (rounds lie on it)
-COVER_X = (24.0, 46.0)
+COVER_X = (24.0, 48.0)
 COVER_Z = (4.0, 5.5)
-COVER_HINGE = (46.0, 0.0, 4.5)
-ROUND_X0 = 35.5               # a round's base, in the tray (rounds point at the muzzle)
+COVER_HINGE = (48.0, 0.0, 4.5)
+ROUND_X0 = 39.5               # a round's base, in the tray (rounds point at the muzzle)
 ROUND_LEN = 7.0
 ROUND_R = 0.75
 LINK_PITCH = 1.75
 BELT_LINKS = 16
-BOX = (39.5, 50.5, -1.75, 6.25, -17.0, -5.0)   # x0 x1 y0 y1 z0 z1 (sits under the receiver, toward the left side)
-BOX_MOUTH = (44.0, 6.25 - 2.0, -5.0)           # where the belt leaves the box (top, left)
+BOX = (38.5, 47.5, -1.5, 5.5, -15.5, -5.0)   # x0 x1 y0 y1 z0 z1 (sits under the receiver, toward the left side)
+BOX_MOUTH = (43.0, 5.5 - 1.75, -5.0)           # where the belt leaves the box (top, left)
 GL_TUBE = (62.0, 92.0)
 GL_ZC = -8.75
 GL_R = 3.25
@@ -86,7 +86,12 @@ def build():
     # ---- receiver: a long box, the tray recess on top under the cover, the ejection port on the right
     m.part = 'receiver'
     m.box(RCV_X[0], RCV_X[1], -RCV_W, RCV_W, RCV_Z[0], RCV_Z[1], BLACK, edge=0.5, bevel=0.5)
-    m.box(TRAY_X[0] - 1, COVER_X[1], -RCV_W - 1, RCV_W + 1, TRAY_Z, RCV_Z[1] + 1, None, size=0.25, carve=True)
+    m.box(TRAY_X[0] - 1, COVER_X[1], -RCV_W + 0.5, RCV_W - 0.5, TRAY_Z, RCV_Z[1] + 1, None, size=0.25, carve=True)
+    m.box(COVER_X[0], COVER_X[1], -RCV_W - 1, RCV_W + 1, RCV_Z[1] - 0.01, RCV_Z[1] + 1, None, size=0.25, carve=True)
+    # feed opening on the left (the belt comes in) and the link chute on the right (empty links go out)
+    m.box(ROUND_X0 - 0.5, ROUND_X0 + ROUND_LEN + 0.5, RCV_W - 1, RCV_W + 1, TRAY_Z - 0.25, TRAY_Z + 1.75, None,
+          size=0.25, carve=True)
+    m.box(ROUND_X0 + 1.0, ROUND_X0 + 5.0, -RCV_W - 1, -RCV_W + 1, TRAY_Z, TRAY_Z + 1.25, None, size=0.25, carve=True)
     m.box(38.0, 46.0, -RCV_W - 1, -RCV_W + 0.5, -3.0, -1.0, None, size=0.25, carve=True)   # ejection port
     m.box(31.0, 50.0, -RCV_W - 0.5, -RCV_W + 0.25, -0.5, 0.25, DARK, size=0.25)            # charging slot
     fp.screws_row(m, '+y', 22.0, 54.0, -3.5, 4, col=(66, 68, 72), kind='hex')
@@ -103,9 +108,9 @@ def build():
     # ---- feed cover: hinged at its front, the rail on top, the rear sight at the back
     m.part = 'feed_cover'
     m.box(COVER_X[0], COVER_X[1], -RCV_W - 0.25, RCV_W + 0.25, COVER_Z[0], COVER_Z[1], STEEL, size=0.5, edge=0.25)
-    m.box(COVER_X[0], COVER_X[1], -RCV_W - 0.25, RCV_W + 0.25, TRAY_Z + 1.5, COVER_Z[0], STEEL, size=0.25)
-    m.box(COVER_X[0] + 1, COVER_X[1] - 1, -RCV_W + 0.5, RCV_W - 0.5, TRAY_Z + 1.5, COVER_Z[0], None, size=0.25,
-          carve=True)
+    # under the cover: the feed pawl arm that pulls the belt across (worn steel, seen when the cover is up)
+    m.box(ROUND_X0 + 1.0, ROUND_X0 + 6.0, -2.0, 2.0, COVER_Z[0] - 0.5, COVER_Z[0], BRIGHT, size=0.25)
+    m.box(ROUND_X0 + 2.5, ROUND_X0 + 4.5, -0.5, 2.25, COVER_Z[0] - 1.0, COVER_Z[0] - 0.5, BRIGHT, size=0.25)
     m.box(COVER_X[0] - 1.5, COVER_X[0], -1.5, 1.5, COVER_Z[0] - 0.5, COVER_Z[1] - 0.25, BRIGHT, size=0.25)  # latch
     for i in range(int((COVER_X[1] - COVER_X[0] - 6) / 1.0)):       # rail teeth
         x = COVER_X[0] + 3 + i * 1.0
@@ -116,10 +121,13 @@ def build():
 
     # ---- stock and butt pad
     m.part = 'stock'
-    m.prism([(-1.0, -11.5), (1.0, -11.5), (12.0, -7.0), (19.0, -5.0), (19.0, 3.0), (2.0, 4.5), (-1.0, 4.5)],
-            -2.5, 2.5, BLACK, edge=0.5, bevel=0.5)
-    m.box(4.0, 13.0, -2.75, 2.75, -2.5, 1.5, None, size=0.5, carve=True)      # the stock's open frame
-    m.box(-3.0, -1.0, -2.75, 2.75, -12.0, 5.0, DARK, size=0.5, edge=0.25, bevel=0.5)
+    m.prism([(-1.0, -11.5), (1.0, -11.5), (12.0, -7.0), (19.0, -5.5), (19.0, 3.5), (-1.0, 4.0)],
+            -2.25, 2.25, BLACK, edge=0.5, bevel=0.5)
+    m.prism([(2.5, -8.0), (11.0, -5.0), (16.5, -3.75), (16.5, 1.25), (2.5, 1.5)], -3.0, 3.0, None, size=0.25,
+            carve=True)                                                    # the open frame
+    m.box(-3.0, -1.0, -2.5, 2.5, -12.0, 4.5, DARK, size=0.5, edge=0.25, bevel=0.5)       # butt pad
+    for z in range(-11, 4, 2):
+        m.box(-3.25, -2.75, -2.0, 2.0, z, z + 0.5, (20, 20, 22), size=0.25)            # pad ribs
 
     # ---- pistol grip and trigger
     m.part = 'pistol_grip'
@@ -168,12 +176,9 @@ def build():
     m.box(85.0, 86.5, -1.75, -1.0, 4.0, 7.0, BLACK, size=0.25)
     m.box(85.0, 86.5, 1.0, 1.75, 4.0, 7.0, BLACK, size=0.25)
     m.part = 'carry_handle'
-    m.box(57.5, 60.0, -1.0, 1.0, 3.75, 8.5, BLACK, size=0.5, edge=0.25)                 # stem
-    m.prism([(59.5, 7.5), (60.5, 8.75), (47.5, 12.25), (46.75, 11.0)], -1.0, 1.0, BLACK, size=0.5, edge=0.25)
-    for i in range(4):
-        x = 49.0 + i * 2.75
-        m.box(x, x + 0.75, -1.25, 1.25, 9.75 + (60 - x) * -0.27 + 0.6, 11.5 + (60 - x) * -0.27 + 0.6 + 0.6,
-              (56, 58, 60), size=0.25, keep=True)
+    m.box(57.5, 59.5, -1.0, 1.0, 3.75, 8.5, BLACK, size=0.5, edge=0.25)                 # stem
+    m.prism([(60.0, 8.0), (60.25, 9.75), (47.25, 12.25), (47.0, 10.5)], -1.0, 1.0, BLACK, size=0.5, edge=0.25)
+    m.prism([(55.0, 9.6), (55.25, 10.9), (48.0, 12.2), (47.75, 10.9)], -1.25, 1.25, DARK, size=0.25)   # grip wrap
 
     # ---- ammo box: pixel camo, a lid seam, a carry strap, the feed mouth on top left
     m.part = 'ammo_box'
@@ -198,9 +203,10 @@ def build():
     m.part = 'gl_tube'
     m.cyl(GL_TUBE[0] + 2.0, GL_TUBE[1], 0.0, GL_ZC, GL_R, GL, edge=0.25)
     m.cyl(GL_TUBE[0] + 1.0, GL_TUBE[1] + 1, 0.0, GL_ZC, GL_BORE, None, edge=0.25, carve=True)
-    for i in range(8):                                          # grip ribs
-        x = 70.0 + i * 2.0
-        m.cyl(x, x + 0.75, 0.0, GL_ZC, GL_R + 0.25, GL, edge=0.25)
+    for i in range(3):                                          # three grip rings at the front
+        x = GL_TUBE[1] - 8.0 + i * 2.0
+        m.cyl(x, x + 0.75, 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
+    m.box(GL_TUBE[0] + 4.0, GL_TUBE[1] - 10.0, -1.0, 1.0, GL_ZC + GL_R - 0.25, GL_ZC + GL_R + 0.25, GL, size=0.25)
     m.cyl(GL_TUBE[1] - 1.5, GL_TUBE[1], 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
     return m
 

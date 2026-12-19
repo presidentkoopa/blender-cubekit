@@ -37,9 +37,17 @@ def palette(rig):
 def _surface(rig, part, poses, uvmap, xform, skin):
     faces = rig.parts[part]
     tris, uvs = [], []
+    # the engine's front side is CLOCKWISE seen from outside (the cross product points in), as kvx2md3 writes it;
+    # worked out per face after xform, so a mirroring xform (det < 0) still comes out right
+    X = np.eye(4) if xform is None else xform
     for k, (pts, d, rgb) in enumerate(faces):
         b = 4 * k
-        tris += [(b, b + 2, b + 1), (b, b + 3, b + 2)]      # MD3 / GZDoom winding (clockwise seen from outside)
+        q = [X[:3, :3] @ np.asarray(p, float) for p in pts[:3]]
+        n = X[:3, :3] @ np.asarray(d, float)
+        if np.dot(np.cross(q[1] - q[0], q[2] - q[0]), n) > 0:
+            tris += [(b, b + 2, b + 1), (b, b + 3, b + 2)]
+        else:
+            tris += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
         uvs += [uvmap[rgb]] * 4
     P = np.array([p for pts, d, rgb in faces for p in pts], float).reshape(-1, 3)
     D = np.repeat(np.array([d for pts, d, rgb in faces], float).reshape(-1, 3), 4, axis=0)

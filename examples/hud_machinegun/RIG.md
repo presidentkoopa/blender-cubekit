@@ -10,9 +10,9 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | pistol_grip | fixed |  |  |  | receiver | the main hand |
 | ammo_box | free | (45, 2, -5) |  |  |  | detachable: unhooks at its front latch, drops down and out |
 | gl_tube | slide |  | (1, 0, 0) | 0 to 11 units | gl_mount | slides forward to open the breech (M203) |
-| feed_cover | hinge | (46, 0, 4.5) | (0, 1, 0) | 0 to 80 deg | receiver | hinged at its front; the latch at the back is the grab point; opens rear end up |
-| feed_tray | fixed |  |  |  | receiver | under the cover; the belt lies on it |
 | bolt | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | open bolt: held back when cocked |
+| feed_tray | fixed |  |  |  | receiver | under the cover; the belt lies on it |
+| feed_cover | hinge | (48, 0, 4.5) | (0, 1, 0) | 0 to 80 deg | receiver | hinged at its front; the latch at the back is the grab point; opens rear end up |
 | charging_handle | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | right side; pulled back to rack, then forward |
 | rear_sight | fixed |  |  |  | feed_cover | rides on the cover |
 | trigger_guard | fixed |  |  |  | receiver |  |

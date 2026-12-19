@@ -20,11 +20,13 @@ import machinegun as mg                  # noqa: E402
 REF = '/home/claude/rsq_brutaldoom_reloaded/src/models/bd/Machinegun'
 REF_TILT = 34.6          # the old model lies tilted 34.6 degrees nose down in its file
 # our frame -> the old model's frame: lift the bore to the old bore height, then tilt as the old file
-TO_GAME = mat_rotate((0, 1, 0), REF_TILT, (0, 0, 0)) @ mat_translate((0.0, 0.0, 1.5))
+# and mirror y: in the old file the gun's LEFT side (where the box hangs) is -y (its MODELDEF mirrors with Scale -1)
+MIRROR_Y = np.diag([1.0, -1.0, 1.0, 1.0])
+TO_GAME = mat_rotate((0, 1, 0), REF_TILT, (0, 0, 0)) @ mat_translate((0.0, 0.0, 1.5)) @ MIRROR_Y
 
 VIEWS = [(0, 0, 'right side'), (180, 0, 'left side'), (0, 90, 'top'), (-35, 22, 'player view (behind, right)'),
          (145, 25, 'front left, above'), (35, -25, 'front right, below')]
-POSE_VIEW = (200, 28)    # behind-left, above: the cover, the tray, the belt and the box all show
+POSE_VIEW = (205, 45)    # behind-left, above: the cover, the tray, the belt and the box all show
 
 
 def ref_tris():
@@ -49,9 +51,19 @@ def main(tag='iter'):
     items = [(fr.render(idle, y, p, 480), c) for y, p, c in VIEWS]
     fr.sheet(items, 3, 'HUD Machinegun %s: views (idle)' % tag).save(os.path.join(rdir, tag + '_views.png'))
     sets = [rig.pose_tris(p) for _, p in P]
-    b = fr.frame_bounds(sets, *POSE_VIEW)
-    items = [(fr.render(s, POSE_VIEW[0], POSE_VIEW[1], 360, bounds=b), n) for s, (n, _) in zip(sets, P)]
-    fr.sheet(items, 5, 'HUD Machinegun %s: the reload, pose by pose' % tag).save(os.path.join(rdir, tag + '_poses.png'))
+    focus = [[t for t in s if t[4].startswith(('feed_', 'belt', 'ammo_box', 'charging'))] for s in sets]
+    b = fr.frame_bounds(focus, *POSE_VIEW, pad=0.12)
+    items = [(fr.render(s, POSE_VIEW[0], POSE_VIEW[1], 360, bounds=b), n) for s, (n, _) in zip(sets, P)
+             if not n.startswith('gl_')]
+    fr.sheet(items, 4, 'HUD Machinegun %s: the belt reload, pose by pose (behind left, above)' % tag).save(
+        os.path.join(rdir, tag + '_poses.png'))
+    glv = (-25, 12)
+    gsets = [(s, n) for s, (n, _) in zip(sets, P) if n.startswith('gl_') or n == 'idle']
+    focus = [[t for t in s if t[4].startswith('gl_')] for s, _ in gsets]
+    b = fr.frame_bounds(focus, *glv, pad=0.1, aspect=0.6)
+    items = [(fr.render(s, glv[0], glv[1], 480, bounds=b, aspect=0.6), n) for s, n in gsets]
+    fr.sheet(items, 3, 'HUD Machinegun %s: the launcher, pose by pose (right, front)' % tag).save(
+        os.path.join(rdir, tag + '_gl.png'))
     rt = ref_tris()
     b = fr.frame_bounds([rt, idle], 0, 0, aspect=0.5)
     items = [(fr.render(rt, 0, 0, 640, bounds=b, aspect=0.5), 'old Machinegun.md3 (BD22)'),
@@ -61,7 +73,19 @@ def main(tag='iter'):
     items += [(fr.render(rt, -35, 22, 640, bounds=b2, aspect=0.5), 'old, player view'),
               (fr.render(idle, -35, 22, 640, bounds=b2, aspect=0.5), 'CubeKit, player view')]
     fr.sheet(items, 2, 'beside the old model, same scale').save(os.path.join(rdir, tag + '_beside.png'))
+    fr.render(idle, -30, 18, 900, aspect=0.6).save(os.path.join(rdir, tag + '_hero.png'))
     files = forge_md3.export(rig, P, os.path.join(HERE, 'export'), 'machinegun_hud', xform=TO_GAME)
+    # read the written MD3 back and draw it in the game's frame next to the old model: checks the exporter
+    out = md3io.read_md3(open(os.path.join(HERE, 'export', 'machinegun_hud.md3'), 'rb').read())
+    skin = Image.open(os.path.join(HERE, 'export', 'machinegun_hud.png'))
+    old = md3io.read_md3(open(os.path.join(REF, 'Machinegun.md3'), 'rb').read())
+    oldt = fr.md3_tris(old, 0, Image.open(os.path.join(REF, 'Machinegun.png')))
+    names = [n for n, _ in P]
+    items = [(fr.render(oldt, -35, 22, 420), 'old Machinegun.md3 frame 0 (game frame)')]
+    for fn in ('idle', 'box_out', 'belt_lifted', 'gl_round_in', 'handle_back'):
+        items.append((fr.render(fr.md3_tris(out, names.index(fn), skin), -35, 22, 420), 'exported MD3 frame %d %s' % (names.index(fn), fn)))
+    fr.sheet(items, 3, 'exported machinegun_hud.md3 read back (game frame, as MODELDEF sees it)').save(
+        os.path.join(rdir, tag + '_export_check.png'))
     with open(os.path.join(HERE, 'RIG.md'), 'w') as fh:
         fh.write('# HUD Machinegun: parts, pivots and ranges (written by make.py)\n\n'
                  'Units are game units in the design frame (x = butt to muzzle, y = left, z = up, bore at y = z = 0).\n'
