@@ -127,6 +127,9 @@ class Rig:
         self.joints[part] = Joint(part, 'fixed', (0, 0, 0), (0, 0, 0), (0, 0), parent, note)
 
     def world(self, pose, part, _seen=None):
+        w = pose.get('_world')
+        if w is not None and part in w:          # a whole-model placement given directly (exploded views)
+            return w[part]
         j = self.joints[part]
         m = j.local(pose.get(part))
         if j.parent:
@@ -356,3 +359,23 @@ def collisions_fast(rig, pose, solids, step=0.5, ignore=(), depth=0.2):
                 key = tuple(sorted((part, other)))
                 hits[key] = hits.get(key, 0) + n
     return hits
+
+
+def exploded(rig, pose=None, spread=0.6, lift=None, only=None):
+    """A pose with every part pulled away from the whole's centre (an exploded view: shows that every part is its
+    own piece). spread: how far, as a share of each part's distance from the centre; lift: {part: (dx, dy, dz)}
+    extra moves. Parts keep their pose's turn. The result places parts directly ('_world'), not through joints."""
+    pose = dict(pose or {})
+    cents = {}
+    for p in rig.order:
+        if only is not None and p not in only:
+            continue
+        pts = np.array([v for pts, d, c in rig.parts[p] for v in pts])
+        cents[p] = (pts.min(0) + pts.max(0)) / 2
+    mid = np.mean(list(cents.values()), axis=0)
+    world = {}
+    for p, c in cents.items():
+        w = rig.world(pose, p)
+        d = (w[:3, :3] @ c + w[:3, 3] - mid) * spread + np.asarray((lift or {}).get(p, (0, 0, 0)), float)
+        world[p] = mat_translate(d) @ w
+    return {'_hide': list(pose.get('_hide', ())), '_world': world}

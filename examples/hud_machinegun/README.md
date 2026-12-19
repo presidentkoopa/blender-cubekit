@@ -12,6 +12,8 @@ The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](r
 
 Where the hands go: ![hands](renders/i32_hands.png)
 
+Every part its own piece: ![exploded](renders/i34_exploded.png)
+
 ## Run it
 
 ```
@@ -26,6 +28,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | --- | --- |
 | `machinegun.py` | The design: colours and sizes as named settings, `build()` (the gun), `round_model()`, `tab_model()`, `grenade_model()`, the belt path, `machinegun_rig()` (joints), `poses()` (the reload). |
 | `make.py` | Builds, renders, exports, checks. |
+| `exploded.py` | The exploded view: `python3 exploded.py <tag>`. |
 | `hands.py` | Blocky gloves placed per pose at the part they work (pictures only): `python3 hands.py <tag>`. |
 | `RIG.md` | Every part: how it moves, pivot, axis, range, parent (written by make.py). |
 | `VRCHECK.md` | Every grab target: size, distance from the grip, travel (written by make.py). |
@@ -60,6 +63,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i30_poses.png` | All 17 poses, collision-free. |
 | `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
 | `renders/i32_hands.png` | Where the hands go, step by step. |
+| `renders/i34_exploded.png` | Exploded: every part its own piece. |
 
 ## The parts (see RIG.md for numbers)
 
