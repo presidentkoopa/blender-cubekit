@@ -106,6 +106,13 @@ def build():
     for s_ in ('+y', '-y'):
         m.raised([(21.0, 1.25), (30.0, 1.25)], s_, STEEL, height=1)
         m.raised([(50.0, 1.25), (56.0, 1.25)], s_, STEEL, height=1)
+    # panel lines: the side plate's outline cut in, rivets at its corners (reads as a stamped receiver up close)
+    for s_ in ('+y', '-y'):
+        m.groove([(21.0, -2.5), (53.0, -2.5)], s_, depth=1, width=1)
+        m.groove([(21.0, -2.5), (21.0, 2.75)], s_, depth=1, width=1)
+        m.groove([(53.0, -2.5), (53.0, 0.75)], s_, depth=1, width=1)
+        for x_ in (22.0, 52.0):
+            m.screw(x_, 2.0, s_, (74, 76, 80), kind='dot') if False else m.bolt(x_, 2.0, s_, (74, 76, 80))
     # front trunnion block and barrel nut
     m.box(54.0, 57.0, -RCV_W - 0.25, RCV_W + 0.25, -3.5, 3.0, STEEL, size=0.5, edge=0.25)
     # left belt guide: where the belt climbs up to the tray
@@ -152,8 +159,15 @@ def build():
     m.part = 'pistol_grip'
     m.prism([(25.0, -5.0), (31.5, -5.0), (27.5, -17.5), (26.0, -18.5), (21.0, -18.0), (21.5, -16.0)],
             -1.75, 1.75, GREY, edge=0.25, bevel=0.5)
-    fp.checker(m, (22.0, 28.0, -16.0, -8.0), '+y', GREY, (70, 70, 68))
-    fp.checker(m, (22.0, 28.0, -16.0, -8.0), '-y', GREY, (70, 70, 68))
+    for i in range(3):                              # finger grooves down the front
+        zf = -8.5 - i * 3.0
+        xf = 30.5 - (-5.0 - zf) * (4.0 / 12.5) - 0.25
+        m.box(xf - 0.75, xf + 1.0, -2.0, 2.0, zf - 0.75, zf + 0.25, None, size=0.25, carve=True)
+    for s_ in ('+y', '-y'):                         # a stippled panel, sparse: grip texture without noise
+        for i in range(4):
+            for k in range(5):
+                if (i + k) % 2 == 0:
+                    m.decal(['#'], 23.0 + i * 1.25 - k * 0.3, -9.0 - k * 1.5, s_, (74, 74, 72), mode='carve')
     m.part = 'trigger_guard'
     m.box(30.0, 39.0, -0.75, 0.75, -10.0, -9.25, BLACK, size=0.25)           # a closed loop: bottom bar,
     m.box(38.25, 39.0, -0.75, 0.75, -9.5, -5.0, BLACK, size=0.25)            # front post,
@@ -217,12 +231,32 @@ def build():
     m.box(x0 + 3.5, x0 + 5.5, y1, y1 + 0.5, z0 + 1.0, z1 - 1.0, WEBBING, size=0.25)              # strap left
     m.box(BOX_MOUTH[0] - 4.0, BOX_MOUTH[0] + 4.5, y1 - 3.0, y1 - 1.0, z1 - 0.5, z1 + 0.25, DARK, size=0.25)
     m.box(x1 - 1.5, x1 + 0.25, -0.5, 1.5, z1 - 3.5, z1 - 1.0, BRIGHT, size=0.25)                 # latch tab
+    STENCIL = ['###...#...###.###',
+               '#....##...#...#..',
+               '###...#...###.###',
+               '..#...#.....#.#.#',
+               '###..###.#..#.###']          # 5.56, a pixel stencil (quarter cubes)
+    STENCIL = ['###.....###.###',
+               '#.......#...#..',
+               '###.....###.###',
+               '..#.......#.#.#',
+               '###..#..###.###']
+    m.decal(STENCIL, x0 + 1.25, z1 - 3.0, '+y', (200, 190, 150), dot=1)
+    m.decal(STENCIL, x0 + 1.25, z1 - 3.0, '-y', (200, 190, 150), dot=1)
 
     # ---- launcher: mount and trigger frame (fixed), tube (slides forward to open)
     m.part = 'gl_mount'
     m.box(58.0, 74.0, -2.0, 2.0, -6.0, -5.25, GL, size=0.25)
     m.box(58.0, 64.0, -GL_R, GL_R, GL_ZC - GL_R, -5.25, GL, size=0.5, edge=0.25, bevel=0.75)      # breech block
     m.box(57.0, 58.0, -0.75, 0.75, GL_ZC - 1.0, -5.5, GL, size=0.25)
+    m.part = 'gl_sight_base'
+    m.box(62.0, 66.0, 3.0, 4.0, -1.75, -0.5, GL, size=0.25)                      # on the left side rail
+    m.part = 'gl_sight'
+    # the launcher's leaf sight: folded flat along the gun, flips up about its rear edge (x) to aim a lob
+    m.box(62.0, 66.0, 4.0, 4.5, -1.5, -0.75, STEEL, size=0.25)
+    m.box(62.5, 65.5, 4.0, 4.5, -0.75, 1.5, STEEL, size=0.25)
+    m.box(63.5, 64.5, 4.0, 4.5, 0.0, 1.0, None, size=0.25, carve=True)          # the peep
+    m.box(62.5, 65.5, 4.0, 4.5, 1.5, 2.0, YELLOW, size=0.25)                     # range mark
     m.part = 'gl_guard'
     # the launcher's trigger guard: a closed loop from the breech block back to a post under the receiver
     m.box(49.5, 58.0, -0.75, 0.75, -14.0, -13.25, GL, size=0.25)                 # bottom bar
@@ -353,6 +387,9 @@ def machinegun_rig():
              pivot=((BOX[0] + BOX[1]) / 2, (BOX[2] + BOX[3]) / 2, (BOX[4] + BOX[5]) / 2))
     rig.fixed('gl_mount', 'handguard', 'launcher breech block, rail mount')
     rig.fixed('gl_guard', 'gl_mount')
+    rig.fixed('gl_sight_base', 'handguard')
+    rig.hinge('gl_sight', (64.0, 4.0, -1.5), (1, 0, 0), (-90, 0), 'gl_sight_base',
+              'leaf sight: lies along the gun, flips out sideways to stand up for a lob')
     rig.hinge('gl_trigger', (54.25, 0, -9.5), (0, 1, 0), (0, 14), 'gl_mount')
     rig.slide('gl_tube', (1, 0, 0), (0, GL_TRAVEL), 'gl_mount', 'slides forward to open the breech (M203)')
     return rig
@@ -404,9 +441,12 @@ def poses():
     P.append(('handle_back', {'charging_handle': CH_TRAVEL, 'bolt': CH_TRAVEL, '_hide': hide_gl}))
     P.append(('handle_home', {'bolt': CH_TRAVEL, '_hide': hide_gl}))
     P.append(('gl_open', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, '_hide': hide_gl}))
-    P.append(('gl_round_in', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL - 4.0, 0, 0))}))
-    P.append(('gl_loaded', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL, 0, 0))}))
+    P.append(('gl_round_in', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL - 4.0, 0, 0)), '_hide': ['belt_tab']}))
+    P.append(('gl_loaded', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL, 0, 0)), '_hide': ['belt_tab']}))
     P.append(('gl_closed', {'bolt': CH_TRAVEL, '_hide': hide_gl}))
+    for name, p in P:                   # the leaf sight lies folded out of the way except while the launcher is used
+        if not name.startswith('gl_'):
+            p.setdefault('gl_sight', -90)
     return P
 
 

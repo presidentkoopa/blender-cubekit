@@ -58,12 +58,12 @@ def main(tag='iter'):
              if not n.startswith('gl_')]
     fr.sheet(items, 4, 'HUD Machinegun %s: the belt reload, pose by pose (behind left, above)' % tag).save(
         os.path.join(rdir, tag + '_poses.png'))
-    glv = (-25, 12)
+    glv = (152, 14)
     gsets = [(s, n) for s, (n, _) in zip(sets, P) if n.startswith('gl_') or n == 'idle']
     focus = [[t for t in s if t[4].startswith('gl_')] for s, _ in gsets]
     b = fr.frame_bounds(focus, *glv, pad=0.1, aspect=0.6)
     items = [(fr.render(s, glv[0], glv[1], 480, bounds=b, aspect=0.6), n) for s, n in gsets]
-    fr.sheet(items, 3, 'HUD Machinegun %s: the launcher, pose by pose (right, front)' % tag).save(
+    fr.sheet(items, 3, 'HUD Machinegun %s: the launcher, pose by pose (left, front)' % tag).save(
         os.path.join(rdir, tag + '_gl.png'))
     rt = ref_tris()
     b = fr.frame_bounds([rt, idle], 0, 0, aspect=0.5)
@@ -158,7 +158,7 @@ def film(rig, P, tag, size=360):
     sets_g = [rig.pose_tris(p) for _, p in gl]
     fb = fr.frame_bounds([[t for t in s if t[4].startswith(('feed_', 'belt', 'ammo_box', 'charging'))]
                           for s in sets_b], *POSE_VIEW, pad=0.12)
-    glv = (-25, 12)
+    glv = (152, 14)
     fg = fr.frame_bounds([[t for t in s if t[4].startswith('gl_')] for s in sets_g], *glv, pad=0.1)
     imgs = [fr.label(fr.render(s, POSE_VIEW[0], POSE_VIEW[1], size, bounds=fb), n) for s, (n, _) in zip(sets_b, belt)]
     imgs += [fr.label(fr.render(s, glv[0], glv[1], size, bounds=fg), n) for s, (n, _) in zip(sets_g, gl)]

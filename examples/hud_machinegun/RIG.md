@@ -23,6 +23,8 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | gl_mount | fixed |  |  |  | handguard | launcher breech block, rail mount |
 | front_sight | fixed |  |  |  | barrel |  |
 | carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
+| gl_sight_base | fixed |  |  |  | handguard |  |
+| gl_sight | hinge | (64, 4, -1.5) | (1, 0, 0) | -90 to 0 deg | gl_sight_base | leaf sight: lies along the gun, flips out sideways to stand up for a lob |
 | gl_trigger | hinge | (54.25, 0, -9.5) | (0, 1, 0) | 0 to 14 deg | gl_mount |  |
 | belt_tab | free | (42.5, -2.375, 3) |  |  |  | the starter tab: what the hand pinches to lift the belt into the tray |
 | belt_00 | free | (43, 0.25, 3) |  |  |  | round + link 0 from the head; placed along the belt path per pose |
