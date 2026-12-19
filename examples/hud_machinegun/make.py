@@ -94,7 +94,7 @@ def main(tag='iter'):
     forge_md3.export_ramp(rig, 'charging_handle', [i * 2.0 for i in range(7)], ed, 'machinegun_hud', TO_GAME)
     forge_md3.export_ramp(rig, 'bolt', [i * 2.0 for i in range(7)], ed, 'machinegun_hud', TO_GAME)
     forge_md3.export_ramp(rig, 'gl_tube', [i * mg.GL_TRAVEL / 5 for i in range(6)], ed, 'machinegun_hud', TO_GAME)
-    forge_md3.export_ramp(rig, 'trigger', [0.0, 7.0, 14.0], ed, 'machinegun_hud', TO_GAME)
+    forge_md3.export_ramp(rig, 'trigger', [0.0, 5.0, 10.0], ed, 'machinegun_hud', TO_GAME)
     forge_md3.export_ramp(rig, 'ammo_box', [mg.box_out_mat(i / 6) for i in range(7)], ed, 'machinegun_hud', TO_GAME)
     pd = dict(P)
     grabs = {'pistol_grip': 'main hand (always)', 'trigger': 'main index finger (button)',
@@ -110,6 +110,24 @@ def main(tag='iter'):
                  'One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the part centre between '
                  'the two poses named in make.py, and its direction in the design frame (x muzzle, y left, z up).'
                  '\n\n' + vc.report(rig, grabs, 'pistol_grip', travels, pd) + '\n')
+    # parts through parts, every pose (forge_rig.collisions)
+    import forge_rig
+    if not CHECK:
+        return finish(rig, P, tag, t0)
+    S = mg.solids(rig)
+    lines = []
+    for n, p in P:
+        h = forge_rig.collisions(rig, p, S, ignore=mg.NESTED)
+        lines.append('| %s | %s |' % (n, ', '.join('%s / %s (%d)' % (a, b, k) for (a, b), k in sorted(h.items())) or 'none'))
+    with open(os.path.join(HERE, 'COLLISIONS.md'), 'w') as fh:
+        fh.write('# HUD Machinegun: parts through parts, per pose (written by make.py with forge_rig.collisions)\n\n'
+                 'Face samples every 0.5 units pushed 0.2 inward; a sample inside another part is a hit. Parts built to '
+                 'nest (belt in box, round in tube, belt pieces side by side) are left out (machinegun.NESTED).\n\n'
+                 '| Pose | Hits |\n| --- | --- |\n' + '\n'.join(lines) + '\n')
+    finish(rig, P, tag, t0)
+
+
+def finish(rig, P, tag, t0):
     with open(os.path.join(HERE, 'RIG.md'), 'w') as fh:
         fh.write('# HUD Machinegun: parts, pivots and ranges (written by make.py)\n\n'
                  'Units are game units in the design frame (x = butt to muzzle, y = left, z = up, bore at y = z = 0).\n'
@@ -120,5 +138,7 @@ def main(tag='iter'):
     print('%s: %d parts, %d faces, %d poses, %.1fs' % (tag, len(rig.order), faces, len(P), time.time() - t0))
 
 
+CHECK = '--check' in sys.argv          # the collision check (about a minute): at milestones
+
 if __name__ == '__main__':
-    main(*(sys.argv[1:2] or ['iter']))
+    main(*([a for a in sys.argv[1:] if not a.startswith('--')][:1] or ['iter']))

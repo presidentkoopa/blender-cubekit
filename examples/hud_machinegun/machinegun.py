@@ -18,6 +18,7 @@ forge.NOISE = 0.0          # flat colours, as the series' voxels (and so same-co
 import forge_parts as fp                            # noqa: E402
 from forge import hash01, mul                       # noqa: E402
 from forge_rig import Rig, mat_rotate, mat_translate, frame_from   # noqa: E402
+import forge_chain as fc                            # noqa: E402
 
 # ---------------------------------------------------------------- colours (flat, a handful, as the series' voxels)
 BLACK = (47, 48, 52)          # receiver, stock: the old model's near-black, lifted so its shapes read in a headset
@@ -89,11 +90,13 @@ def build():
     m.box(TRAY_X[0] - 1, COVER_X[1], -RCV_W + 0.5, RCV_W - 0.5, TRAY_Z, RCV_Z[1] + 1, None, size=0.25, carve=True)
     m.box(COVER_X[0], COVER_X[1], -RCV_W - 1, RCV_W + 1, RCV_Z[1] - 0.01, RCV_Z[1] + 1, None, size=0.25, carve=True)
     # feed opening on the left (the belt comes in) and the link chute on the right (empty links go out)
-    m.box(ROUND_X0 - 0.5, ROUND_X0 + ROUND_LEN + 0.5, RCV_W - 1, RCV_W + 1, TRAY_Z - 0.25, TRAY_Z + 1.75, None,
+    m.box(ROUND_X0 - 0.5, ROUND_X0 + ROUND_LEN + 0.5, RCV_W - 1, RCV_W + 1, TRAY_Z - 0.25, RCV_Z[1] + 0.5, None,
           size=0.25, carve=True)
-    m.box(ROUND_X0 + 1.0, ROUND_X0 + 5.0, -RCV_W - 1, -RCV_W + 1, TRAY_Z, TRAY_Z + 1.25, None, size=0.25, carve=True)
+    m.box(ROUND_X0, ROUND_X0 + ROUND_LEN, -RCV_W - 1, -RCV_W + 1, TRAY_Z, TRAY_Z + 2.0, None, size=0.25, carve=True)
+    # the bolt's channel: the receiver is hollow where the bolt runs back (found by the collision check)
+    m.box(23.0, 46.5, -RCV_W + 0.25, -0.25, -3.25, -0.75, None, size=0.25, carve=True)
     m.box(38.0, 46.0, -RCV_W - 1, -RCV_W + 0.5, -3.0, -1.0, None, size=0.25, carve=True)   # ejection port
-    m.box(31.0, 50.0, -RCV_W - 0.5, -RCV_W + 0.25, -0.5, 0.25, DARK, size=0.25)            # charging slot
+    m.groove([(31.0, -0.25), (50.0, -0.25)], '-y', depth=2, width=1)                     # charging slot (cut in)
     fp.screws_row(m, '+y', 22.0, 54.0, -3.5, 4, col=(66, 68, 72), kind='hex')
     fp.screws_row(m, '-y', 22.0, 54.0, -3.5, 4, col=(66, 68, 72), kind='hex')
     # lower receiver: a step out along the bottom, the trigger housing under it
@@ -106,7 +109,7 @@ def build():
     # front trunnion block and barrel nut
     m.box(54.0, 57.0, -RCV_W - 0.25, RCV_W + 0.25, -3.5, 3.0, STEEL, size=0.5, edge=0.25)
     # left belt guide: where the belt climbs up to the tray
-    m.box(41.0, 47.0, RCV_W, RCV_W + 0.75, -4.0, TRAY_Z + 0.5, STEEL, size=0.25)
+    m.box(41.0, 47.0, RCV_W, RCV_W + 0.5, -4.0, TRAY_Z - 0.5, STEEL, size=0.25)
     # magwell-like box latch block under the receiver
     m.box(39.0, 51.0, -1.75, 2.0, -5.75, -5.0, STEEL, size=0.25)
 
@@ -119,8 +122,7 @@ def build():
     m.part = 'feed_cover'
     m.box(COVER_X[0], COVER_X[1], -RCV_W - 0.25, RCV_W + 0.25, COVER_Z[0], COVER_Z[1], STEEL, size=0.5, edge=0.25)
     # under the cover: the feed pawl arm that pulls the belt across (worn steel, seen when the cover is up)
-    m.box(ROUND_X0 + 1.0, ROUND_X0 + 6.0, -2.0, 2.0, COVER_Z[0] - 0.5, COVER_Z[0], BRIGHT, size=0.25)
-    m.box(ROUND_X0 + 2.5, ROUND_X0 + 4.5, -0.5, 2.25, COVER_Z[0] - 1.0, COVER_Z[0] - 0.5, BRIGHT, size=0.25)
+    m.box(ROUND_X0 + 5.0, ROUND_X0 + 6.75, -2.0, 2.0, COVER_Z[0] - 0.375, COVER_Z[0], BRIGHT, size=0.25)
     m.box(COVER_X[0] - 1.5, COVER_X[0], -1.5, 1.5, COVER_Z[0] - 0.5, COVER_Z[1] - 0.25, BRIGHT, size=0.25)  # latch
     for i in range(int((COVER_X[1] - COVER_X[0] - 6) / 1.0)):       # rail teeth
         x = COVER_X[0] + 3 + i * 1.0
@@ -161,7 +163,8 @@ def build():
 
     # ---- charging handle (right side) and bolt (seen through the ejection port)
     m.part = 'charging_handle'
-    m.box(CH_X[0], CH_X[1], -RCV_W - 2.25, -RCV_W, -1.25, 1.0, STEEL, size=0.5, edge=0.25)
+    # the receiver's half cubes reach y = -3.0 (edge snapping), so the handle starts there, not at -RCV_W
+    m.box(CH_X[0], CH_X[1], -RCV_W - 2.5, -RCV_W - 0.25, -1.25, 1.0, STEEL, size=0.5, edge=0.25)
     m.box(CH_X[0] - 0.5, CH_X[1] + 0.5, -RCV_W - 2.75, -RCV_W - 2.0, -1.5, 1.25, BRIGHT, size=0.25)
     m.part = 'bolt'
     m.box(36.5, 46.0, -RCV_W + 0.25, -0.5, -3.0, -1.0, BRIGHT, size=0.25)
@@ -202,8 +205,8 @@ def build():
     m.box(85.0, 86.5, 1.0, 1.75, 4.0, 7.0, BLACK, size=0.25)
     m.part = 'carry_handle'
     m.box(57.5, 59.5, -1.0, 1.0, 3.75, 8.5, BLACK, size=0.5, edge=0.25)                 # stem
-    m.prism([(60.0, 8.0), (60.25, 9.75), (47.25, 12.25), (47.0, 10.5)], -1.0, 1.0, BLACK, size=0.5, edge=0.25)
-    m.prism([(55.0, 9.6), (55.25, 10.9), (48.0, 12.2), (47.75, 10.9)], -1.25, 1.25, DARK, size=0.25)   # grip wrap
+    m.prism([(60.0, 8.0), (60.25, 9.75), (50.75, 11.6), (50.5, 9.9)], -1.0, 1.0, BLACK, size=0.5, edge=0.25)
+    m.prism([(56.0, 9.4), (56.25, 10.7), (51.0, 11.7), (50.75, 10.4)], -1.25, 1.25, DARK, size=0.25)   # grip wrap
 
     # ---- ammo box: pixel camo, a lid seam, a carry strap, the feed mouth on top left
     m.part = 'ammo_box'
@@ -234,7 +237,6 @@ def build():
     for i in range(3):                                          # three grip rings at the front
         x = GL_TUBE[1] - 8.0 + i * 2.0
         m.cyl(x, x + 0.75, 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
-    m.box(GL_TUBE[0] + 4.0, GL_TUBE[1] - 10.0, -1.0, 1.0, GL_ZC + GL_R - 0.25, GL_ZC + GL_R + 0.25, GL, size=0.25)
     m.cyl(GL_TUBE[1] - 1.5, GL_TUBE[1], 0.0, GL_ZC, GL_R + 0.25, BLACK, edge=0.25)
     return m
 
@@ -278,46 +280,29 @@ def grenade_model():
 
 
 # ---------------------------------------------------------------- the belt: a path, links placed along it
-def _path_points(kind, box_m=None):
-    """The belt's centre line, head first, as (y, z) at the tray's x; kind: 'fed' (in the tray), 'box' (in the box
+# the belt inside the box lies folded, three runs side by side, so all 16 pieces fit with none through another
+_FOLDS = [(BOX_MOUTH[1], -6.0), (BOX_MOUTH[1], -14.0), (BOX_MOUTH[1] - 2.0, -14.25), (BOX_MOUTH[1] - 2.0, -7.0),
+          (BOX_MOUTH[1] - 4.0, -7.0), (BOX_MOUTH[1] - 4.0, -14.0)]
+
+
+def _path_points(kind):
+    """The belt's centre line, head first, as (y, z) at the rounds' x; kind: 'fed' (in the tray), 'box' (in the box
     with the head hanging out), 'lift' (head held up, half way to the tray)."""
+    zc = TRAY_Z + 1.0                       # a round's centre in the tray: its links just clear the floor
+    side = RCV_W + 2.0                      # where the belt hangs down the left side, clear of the belt guide
     if kind == 'fed':
-        return [(-1.5, TRAY_Z + ROUND_R), (RCV_W + 0.25, TRAY_Z + ROUND_R), (RCV_W + 1.5, TRAY_Z - 1.0),
-                (RCV_W + 1.75, -4.0), (BOX_MOUTH[1], BOX_MOUTH[2] - 1.0), (BOX_MOUTH[1] - 1.0, -12.0),
-                (1.5, -12.5), (1.0, -13.0)]
+        return [(-1.5, zc), (RCV_W + 1.5, zc), (side, zc - 1.5), (side, -4.0)] + _FOLDS
     if kind == 'lift':
-        return [(RCV_W + 1.0, TRAY_Z + 4.0), (RCV_W + 3.0, TRAY_Z + 2.5), (RCV_W + 3.5, -2.0),
-                (BOX_MOUTH[1] + 0.5, BOX_MOUTH[2] - 0.5), (BOX_MOUTH[1] - 1.0, -12.0), (1.5, -12.5), (1.0, -13.0)]
-    # 'box': the head peeks out of the mouth
-    return [(BOX_MOUTH[1] + 0.5, BOX_MOUTH[2] + 2.5), (BOX_MOUTH[1], BOX_MOUTH[2] - 1.0),
-            (BOX_MOUTH[1] - 1.0, -10.0), (BOX_MOUTH[1] - 1.5, -12.0), (1.5, -12.5), (1.0, -13.0), (1.0, -13.5)]
-
-
-def _along(pts, s):
-    """Point and tangent at arc length s along a polyline of (y, z)."""
-    for i in range(len(pts) - 1):
-        a, b = np.array(pts[i], float), np.array(pts[i + 1], float)
-        L = np.linalg.norm(b - a)
-        if s <= L or i == len(pts) - 2:
-            t = (b - a) / (L or 1)
-            return a + t * min(s, L), t
-        s -= L
-    return np.array(pts[-1], float), np.array([0, -1.0])
+        return [(RCV_W + 1.0, TRAY_Z + 5.0), (RCV_W + 3.0, TRAY_Z + 3.0), (side, -2.0)] + _FOLDS
+    return [(BOX_MOUTH[1] + 0.75, BOX_MOUTH[2] + 2.5)] + _FOLDS
 
 
 def belt_mats(kind, box_m=None, x0=ROUND_X0):
-    """A 4x4 per link (head first) placing the template (round along x, belt running along y) on the path."""
-    pts = _path_points(kind)
-    out = []
-    for i in range(BELT_LINKS + 1):            # +1: the starter tab ahead of the head round
-        s = i * LINK_PITCH
-        p, t = _along(pts, s)
-        # the belt runs from the head toward the box: template +y points back along the belt (toward the box)
-        m = frame_from((x0, p[0], p[1]), (1, 0, 0), (0, t[0], t[1]))
-        if box_m is not None:
-            m = box_m @ m
-        out.append(m)
-    return out
+    """A 4x4 per piece (the tab, then the rounds, head first) on the belt path (forge_chain)."""
+    mats = fc.chain_mats(fc.plane_path(_path_points(kind), x0), LINK_PITCH, BELT_LINKS + 1)
+    if box_m is not None:
+        mats = [box_m @ m for m in mats]
+    return mats
 
 
 def machinegun_rig():
@@ -334,7 +319,12 @@ def machinegun_rig():
         name = 'belt_%02d' % i
         rig.add_faces(name, rfaces, rest[i + 1])
         rig.free(name, note='round + link %d from the head; placed along the belt path per pose' % i)
+    rig.model = m
+    rig.templates = {'belt_tab': (tab, rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))}
+    for i in range(BELT_LINKS):
+        rig.templates['belt_%02d' % i] = (rnd, rest[i + 1])
     g = grenade_model()
+    rig.templates['gl_round'] = (g, mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
     rig.add_faces('gl_round', [(p, d, c) for _, p, d, c in g.faces()], mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
     rig.free('gl_round', note='a 40 mm round: hidden until the hand brings one; loaded = inside the tube')
 
@@ -346,7 +336,7 @@ def machinegun_rig():
     rig.fixed('stock', 'receiver')
     rig.fixed('pistol_grip', 'receiver', 'the main hand')
     rig.fixed('trigger_guard', 'receiver')
-    rig.hinge('trigger', (34.25, 0, -5.0), (0, 1, 0), (0, 14), 'receiver', 'pulled: swings back about its top')
+    rig.hinge('trigger', (34.25, 0, -5.0), (0, 1, 0), (0, 10), 'receiver', 'pulled: swings back about its top')
     rig.slide('charging_handle', (-1, 0, 0), (0, CH_TRAVEL), 'receiver', 'right side; pulled back to rack, then forward')
     rig.slide('bolt', (-1, 0, 0), (0, CH_TRAVEL), 'receiver', 'open bolt: held back when cocked')
     rig.fixed('handguard', 'receiver', 'the off hand rests here')
@@ -385,7 +375,7 @@ def poses():
     P = []
     hide_gl = ['gl_round', 'belt_tab']      # the tab is only out while a fresh belt goes in
     P.append(('idle', {'_hide': hide_gl}))
-    P.append(('fire', {'trigger': 14, 'bolt': 0, '_hide': hide_gl}))
+    P.append(('fire', {'trigger': 10, 'bolt': 0, '_hide': hide_gl}))
     P.append(('cover_open', {'feed_cover': 78, '_hide': hide_gl}))
     p = _belt_pose({'feed_cover': 78}, 'box', box_out_mat(1.0))
     p['ammo_box'] = box_out_mat(1.0)
@@ -412,3 +402,29 @@ def poses():
     P.append(('gl_loaded', {'gl_tube': GL_TRAVEL, 'bolt': CH_TRAVEL, 'gl_round': mat_translate((GL_TRAVEL, 0, 0))}))
     P.append(('gl_closed', {'bolt': CH_TRAVEL, '_hide': hide_gl}))
     return P
+
+
+def solids(rig):
+    """inside(x, y, z) per part in its rest frame, for forge_rig.collisions."""
+    out = {}
+    m = rig.model
+    for part in rig.order:
+        if part in rig.templates:
+            t, rest = rig.templates[part]
+            inv = np.linalg.inv(rest)
+
+            def f(x, y, z, t=t, inv=inv):
+                p = inv[:3, :3] @ np.array([x, y, z]) + inv[:3, 3]
+                return t.at(*p) is not None
+        else:
+            def f(x, y, z, part=part):
+                v = m.at(x, y, z)
+                return v is not None and v[2] == part
+        out[part] = f
+    return out
+
+
+# parts built to sit inside or against each other (not a fault when they touch)
+NESTED = [('ammo_box', 'belt_%02d' % i) for i in range(BELT_LINKS)] + \
+         [('belt_%02d' % i, 'belt_%02d' % (i + 1)) for i in range(BELT_LINKS - 1)] + \
+         [('belt_tab', 'belt_00'), ('gl_round', 'gl_tube'), ('gl_round', 'gl_mount')]

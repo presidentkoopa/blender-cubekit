@@ -1,0 +1,60 @@
+# Belts, chains and other strings of identical pieces that follow a path, for forge_rig. No Blender.
+# Built for the HUD Machinegun's ammunition belt (examples/hud_machinegun): 16 round-and-link pieces that lie in
+# the feed tray, climb out of the box, or hang from a fresh box, one path per pose.
+#
+#   mats = chain_mats(path, pitch=1.75, count=17, across=(1, 0, 0))   # a 4x4 per piece, head first
+#   for i, m in enumerate(mats): rig.add_faces('belt_%02d' % i, piece_faces, m)   # rest = the first path
+#   pose['belt_03'] = chain_pose(new_mats[3], rest_mats[3])                     # later paths, as rig values
+#
+# A piece's template is built with the string running along +y (piece i+1 sits +pitch in y from piece i) and its
+# `across` axis (a round's length) along x. On the path the template's +y follows the path's direction and x stays
+# on `across`.
+import numpy as np
+
+from forge_rig import frame_from
+
+
+def resample(path, pitch, count):
+    """Points and unit directions every `pitch` along a 3D polyline (beyond its end: the last point, so extra pieces
+    pile up out of sight, e.g. inside a box)."""
+    P = [np.asarray(p, float) for p in path]
+    seg = [np.linalg.norm(P[i + 1] - P[i]) for i in range(len(P) - 1)]
+    out = []
+    for k in range(count):
+        s = k * pitch
+        for i, L in enumerate(seg):
+            if s <= L or i == len(seg) - 1:
+                t = (P[i + 1] - P[i]) / (L or 1.0)
+                out.append((P[i] + t * min(s, L), t))
+                break
+            s -= L
+    return out
+
+
+def chain_mats(path, pitch, count, across=(1.0, 0.0, 0.0), offset=(0.0, 0.0, 0.0)):
+    """A 4x4 per piece placing its template on the path (head first). offset is added to every path point (e.g. the
+    x where the rounds start)."""
+    off = np.asarray(offset, float)
+    return [frame_from(p + off, across, t) for p, t in resample(path, pitch, count)]
+
+
+def plane_path(points_yz, x=0.0):
+    """A path drawn as (y, z) points in a side plane at a given x (how the belt was drawn for the Machinegun)."""
+    return [(x, y, z) for y, z in points_yz]
+
+
+def chain_pose(mat, rest):
+    """The rig value (a 4x4) that moves a piece from its rest placement to `mat`."""
+    return mat @ np.linalg.inv(rest)
+
+
+def sag(a, b, n, depth):
+    """n points from a to b hanging `depth` below the straight line (a parabola: belts and slings between two holds)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    pts = []
+    for i in range(n):
+        t = i / (n - 1)
+        p = a + (b - a) * t
+        p[2] -= depth * 4 * t * (1 - t)
+        pts.append(tuple(p))
+    return pts

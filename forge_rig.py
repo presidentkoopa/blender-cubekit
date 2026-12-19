@@ -163,3 +163,104 @@ class Rig:
             ax = '' if j.kind in ('fixed', 'free') else '(%g, %g, %g)' % j.axis
             rows.append('| %s | %s | %s | %s | %s | %s | %s |' % (p, j.kind, piv, ax, rng, j.parent or '', j.note))
         return '\n'.join(rows)
+
+
+# ---------------------------------------------------------------- in-betweens
+def _quat(r):
+    t = np.trace(r)
+    if t > 0:
+        s = math.sqrt(t + 1.0) * 2
+        q = np.array([0.25 * s, (r[2, 1] - r[1, 2]) / s, (r[0, 2] - r[2, 0]) / s, (r[1, 0] - r[0, 1]) / s])
+    else:
+        i = int(np.argmax([r[0, 0], r[1, 1], r[2, 2]]))
+        j, k = (i + 1) % 3, (i + 2) % 3
+        s = math.sqrt(1.0 + r[i, i] - r[j, j] - r[k, k]) * 2
+        q = np.zeros(4)
+        q[0] = (r[k, j] - r[j, k]) / s
+        q[1 + i] = 0.25 * s
+        q[1 + j] = (r[j, i] + r[i, j]) / s
+        q[1 + k] = (r[k, i] + r[i, k]) / s
+    return q / np.linalg.norm(q)
+
+
+def _mat(q):
+    w, x, y, z = q
+    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+
+
+def blend_mats(a, b, t, pivot=(0.0, 0.0, 0.0)):
+    """Between two rigid moves: the rotation turned part way (slerp) and the pivot's path a straight line, so a
+    part swings instead of cutting the corner and shrinking (what the engine's straight vertex blend does)."""
+    qa, qb = _quat(a[:3, :3]), _quat(b[:3, :3])
+    if np.dot(qa, qb) < 0:
+        qb = -qb
+    d = float(np.clip(np.dot(qa, qb), -1, 1))
+    if d > 0.9995:
+        q = qa + (qb - qa) * t
+    else:
+        th = math.acos(d)
+        q = (math.sin((1 - t) * th) * qa + math.sin(t * th) * qb) / math.sin(th)
+    q /= np.linalg.norm(q)
+    p = np.asarray(pivot, float)
+    pa, pb = a[:3, :3] @ p + a[:3, 3], b[:3, :3] @ p + b[:3, 3]
+    r = _mat(q)
+    m = np.eye(4)
+    m[:3, :3] = r
+    m[:3, 3] = (pa + (pb - pa) * t) - r @ p
+    return m
+
+
+def tween(rig, a, b, t):
+    """A pose part way (t = 0..1) from pose a to pose b: hinges and slides by their own value, free parts by
+    blend_mats about their pivot. Parts hidden in either pose stay hidden for the first / second half."""
+    out = {}
+    for part in rig.order:
+        va, vb = a.get(part), b.get(part)
+        if va is None and vb is None:
+            continue
+        j = rig.joints[part]
+        if isinstance(va, np.ndarray) or isinstance(vb, np.ndarray) or j.kind == 'free':
+            ma = va if isinstance(va, np.ndarray) else np.eye(4)
+            mb = vb if isinstance(vb, np.ndarray) else np.eye(4)
+            out[part] = blend_mats(ma, mb, t, j.pivot)
+        else:
+            out[part] = (va or 0.0) + ((vb or 0.0) - (va or 0.0)) * t
+    out['_hide'] = list(a.get('_hide', ())) if t < 0.5 else list(b.get('_hide', ()))
+    return out
+
+
+# ---------------------------------------------------------------- collisions between parts, per pose
+def collisions(rig, pose, solids, step=0.5, ignore=(), depth=0.2, where=False):
+    """Parts that pass through each other in a pose. solids: {part: inside(x, y, z) -> bool} in the part's REST
+    frame (for a forge part: lambda p: model.at(*p) is not None and model.at(*p)[2] == name). Each part's faces are
+    sampled every `step` and pushed `depth` inward; a sample inside another part's solid is a hit.
+    -> {(part_a, part_b): hits}, or with where=True {(a, b): [sample points in b's rest frame]} (to find the spot).
+    ignore: pairs (a, b) expected to touch or nest."""
+    hits = {}
+    ign = {tuple(sorted(p)) for p in ignore}
+    inv = {p: np.linalg.inv(rig.world(pose, p)) for p in solids}
+    hidden = set(pose.get('_hide', ()))
+    for part, pts, d, rgb in rig.posed_faces(pose):
+        if part in hidden:
+            continue
+        p0, p1, p3 = (np.asarray(pts[i], float) for i in (0, 1, 3))
+        nu = max(1, int(np.linalg.norm(p1 - p0) / step))
+        nw = max(1, int(np.linalg.norm(p3 - p0) / step))
+        n = np.asarray(d, float)
+        for i in range(nu):
+            for k in range(nw):
+                q = p0 + (p1 - p0) * (i + 0.5) / nu + (p3 - p0) * (k + 0.5) / nw - n * depth
+                for other, inside in solids.items():
+                    if other == part or other in hidden or tuple(sorted((part, other))) in ign:
+                        continue
+                    m = inv[other]
+                    r = m[:3, :3] @ q + m[:3, 3]
+                    if inside(*r):
+                        key = tuple(sorted((part, other)))
+                        if where:
+                            hits.setdefault((part, other), []).append(tuple(np.round(r, 2)))
+                        else:
+                            hits[key] = hits.get(key, 0) + 1
+    return hits
