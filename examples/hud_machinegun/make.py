@@ -229,7 +229,7 @@ def film(rig, P, tag, size=360):
     print('film: %d frames' % len(frames))
 
 
-CHECK = '--check' in sys.argv          # the collision check (about a minute): at milestones
+CHECK = '--nocheck' not in sys.argv     # the collision check (forge_rig.collisions_fast, ~10 s): on by default
 
 if __name__ == '__main__':
     main(*([a for a in sys.argv[1:] if not a.startswith('--')][:1] or ['iter']))

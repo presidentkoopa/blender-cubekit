@@ -117,6 +117,24 @@ a, b = np.eye(4), mat_rotate((0, 0, 1), 90, (5, 0, 0))
 h = blend_mats(a, b, 0.5, (5, 0, 0))
 check(np.allclose(h[:3, :3], mat_rotate((0, 0, 1), 45)[:3, :3]), 'blend_mats: half way is half the turn (slerp)')
 
+# collisions: the lid turned down into the body hits it, and the fast check agrees with the slow one
+from forge_rig import Occupancy, collisions, collisions_fast, exploded  # noqa: E402
+rig2 = Rig.from_model(m)
+rig2.fixed('body')
+rig2.hinge('lid', (8, 0, 5.5), (0, 1, 0), (-90, 100), 'body')
+S = {'body': Occupancy(m, 'body'), 'lid': Occupancy(m, 'lid')}
+bad = {'lid': -60}
+f, s_ = collisions_fast(rig2, bad, S), collisions(rig2, bad, S)
+check(bool(f) and f == s_, 'collisions: a lid turned into the body is found, fast == slow (%r)' % (f,))
+check(not collisions_fast(rig2, {'lid': 90}, S), 'collisions: the lid opened clear is clean')
+# grab points ride their part
+rig2.grab('lid_edge', 'lid', (0.5, 0, 6.5))
+g0, g1 = rig2.grab_point('lid_edge', {}), rig2.grab_point('lid_edge', {'lid': 90})
+check(g1[2] > g0[2] + 5, 'grab: a grab point on the lid rises with it (%.1f -> %.1f)' % (g0[2], g1[2]))
+# exploded view: every part moved, none lost
+ex = exploded(rig2, {}, spread=0.5)
+check(set(ex['_world']) == set(rig2.order), 'exploded: every part placed')
+
 img = fr.render(rig.pose_tris({'lid': 90}), 30, 20, 128)
 check(int((np.asarray(img) != np.array(fr.BG)).any(2).sum()) > 500, 'the renderer draws the model')
 print('PASS' if not fails else 'FAILED: %d' % len(fails))

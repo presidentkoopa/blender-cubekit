@@ -17,7 +17,7 @@ Every part its own piece: ![exploded](renders/i34_exploded.png)
 ## Run it
 
 ```
-python3 examples/hud_machinegun/make.py i27 [--check] [--film]   # ~20 s (+1 min check, +40 s film), no Blender
+python3 examples/hud_machinegun/make.py i35 [--nocheck] [--film]   # ~50 s with the checks (+40 s film), no Blender
 ```
 Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots, ranges) and `VRCHECK.md`.
 `engine_probe/run_probe.sh` shows the export on an actor in QuestZDoom 17.3 (headless rig).
