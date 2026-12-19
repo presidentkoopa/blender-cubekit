@@ -12,5 +12,5 @@ One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the par
 | belt_tab | off hand: pinch the starter tab | 6.5 x 3.0 x 1.0 | 3.0 | 22.3 | 8.5 toward (+0.00, -0.85, +0.52) | ok |
 | charging_handle | off hand: hook and pull back | 4.5 x 2.5 x 2.8 | 2.8 | 24.8 | 12.0 toward (-1.00, +0.00, +0.00) | ok |
 | gl_tube | off hand round the tube: push forward | 28.0 x 7.0 x 7.0 | 7.0 | 51.8 | 11.0 toward (+1.00, +0.00, +0.00) | ok |
-| gl_round | off hand: a 40 mm round from the belt pouch | 8.0 x 4.5 x 4.5 | 4.5 | 40.4 | 4.0 toward (+1.00, +0.00, +0.00) | ok |
+| gl_round | off hand: a 40 mm round from the belt pouch | 8.0 x 4.5 x 4.5 | 4.5 | 40.3 | 4.0 toward (+1.00, +0.00, +0.00) | ok |
 | carry_handle | off hand (barrel change) | 9.8 x 2.5 x 8.0 | 8.0 | 35.1 |  | ok |

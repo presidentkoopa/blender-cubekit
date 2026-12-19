@@ -6,12 +6,14 @@ where every part a reload or a hand touches is its own piece with its own pivot,
 Built for presidentkoopa's BD22 VR Reloaded as an experiment in a more natural VR reload. Game models normally live
 outside this repo; this one stays here as the example.
 
-![hero](renders/i30_hero.png)
+![hero](renders/i27_hero.png)
+
+The reload, tweened (forge_rig.tween): ![reload](renders/i27_reload.gif)
 
 ## Run it
 
 ```
-python3 examples/hud_machinegun/make.py i30     # ~20 s, no Blender
+python3 examples/hud_machinegun/make.py i27 [--check] [--film]   # ~20 s (+1 min check, +40 s film), no Blender
 ```
 Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots, ranges) and `VRCHECK.md`.
 `engine_probe/run_probe.sh` shows the export on an actor in QuestZDoom 17.3 (headless rig).
@@ -29,8 +31,27 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `export/ramps/*_ramp.md3` | Hand-driven parts, a frame per step of their range. |
 | `MODELDEF.hud_machinegun.txt` | A sketch of how it would be attached in BD22 VR Reloaded (not wired in). |
 | `ITERATIONS.md` | The log of every pass. |
+| `COLLISIONS.md` | Parts through parts, per pose (make.py --check). |
+| `export/machinegun_pickup.kvx` | The world pickup as a voxel, from the same design (forge_kvx). |
+| `export/ramps/machinegun_hud_belt_ramp.md3` | The belt (tab + 16 pieces) as one file, 9 frames from a fresh box to the tray. |
 | `renders/` | Milestone renders; `reference/` the old model, measured. |
 | `engine_probe/` | The probe pk3 source and the script that shows the export in QuestZDoom. |
+
+## Milestone renders
+
+| Render | Shows |
+| --- | --- |
+| `renders/i01_*`, `i02_*` | The first build, then after merging faces. |
+| `renders/i09_poses.png`, `i16_poses.png` | The belt reload pose by pose: first readable, then collision-free with the folded belt. |
+| `renders/i12_engine_qzdoom17.3.png` | The first export in QuestZDoom 17.3. |
+| `renders/i15_*` | The look after matching the old model's stock and rail. |
+| `renders/i18_close.png`, `i18_hero.png` | Up close from behind the grip. |
+| `renders/i21_beside.png`, `i27_beside.png` | Beside the old Machinegun.md3, same scale. |
+| `renders/i22_*`, `i27_engine_beside_qzdoom17.3.png` | Old (top) and new (bottom) together in QuestZDoom 17.3. |
+| `renders/i23_pickup_kvx.png` | The same design as a pickup voxel. |
+| `renders/i25_fire.png` | A shot: the belt one link along, link and case out. |
+| `renders/i26_front.png` | The front end beside the old one. |
+| `renders/i27_*` | Final: views, poses, launcher, hero, export check, the reload GIF. |
 
 ## The parts (see RIG.md for numbers)
 
@@ -41,7 +62,8 @@ degrees); trigger guard; **charging handle** on the right (slides 12 back) and t
 front sight and the **carry handle** (folds down 95 degrees); the **ammo box** (free: unhooks at its front latch,
 tilts 18 degrees, drops away); the **belt**: a starter tab and 16 round-and-link pieces that follow a path for each
 pose (in the tray, lifted, hanging out of a fresh box); the **launcher**: mount and breech block, guard, its own
-trigger, the **tube** (slides 11 forward to open, as the M203) and a **40 mm round**.
+trigger, the **tube** (slides 11 forward to open, as the M203), a hinged **leaf sight** and a **40 mm round**; and for the
+fire pose a **spent case** and an **empty link**. 41 parts.
 
 ## A more natural reload, as a proposal
 
