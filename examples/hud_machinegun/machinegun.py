@@ -34,7 +34,7 @@ TAN = (150, 132, 90)
 BROWN = (92, 68, 44)
 DKGREEN = (54, 66, 40)
 WEBBING = (60, 64, 42)
-GL = (38, 40, 40)             # the launcher
+GL = (42, 43, 46)             # the launcher
 GL_RND = (176, 160, 104)      # 40 mm case
 GL_HEAD = (96, 104, 62)
 YELLOW = (210, 180, 60)
@@ -131,13 +131,20 @@ def build():
 
     # ---- stock and butt pad
     m.part = 'stock'
-    m.prism([(-1.0, -11.5), (1.0, -11.5), (12.0, -7.0), (19.0, -5.5), (19.0, 3.5), (-1.0, 4.0)],
+    # an M4-style stock as on the old model: a buffer tube from the receiver, a solid body with a sloped belly,
+    # a tall butt plate
+    m.cyl(9.0, 19.5, 0.0, 0.5, 1.75, BLACK, edge=0.25)                                   # buffer tube
+    m.prism([(-1.0, -11.0), (1.5, -11.0), (11.0, -3.0), (13.5, -2.0), (13.5, 3.5), (-1.0, 4.5)],
             -2.25, 2.25, BLACK, edge=0.5, bevel=0.5)
-    m.prism([(2.5, -8.0), (11.0, -5.0), (16.5, -3.75), (16.5, 1.25), (2.5, 1.5)], -3.0, 3.0, None, size=0.25,
-            carve=True)                                                    # the open frame
-    m.box(-3.0, -1.0, -2.5, 2.5, -12.0, 4.5, DARK, size=0.5, edge=0.25, bevel=0.5)       # butt pad
+    m.box(2.0, 5.0, -3.0, 3.0, -7.5, -6.5, None, size=0.25, carve=True)                         # sling slot
+    m.groove([(1.0, 0.0), (12.0, 0.0)], '+y', depth=1, width=1)                                 # body seam
+    m.groove([(1.0, 0.0), (12.0, 0.0)], '-y', depth=1, width=1)
+    m.box(1.0, 12.5, -2.5, 2.5, 3.0, 3.75, STEEL, size=0.25)                                    # cheek rest edge
+    m.box(-3.0, -1.0, -2.5, 2.5, -12.0, 5.0, DARK, size=0.5, edge=0.25, bevel=0.5)       # butt pad
     for z in range(-11, 4, 2):
         m.box(-3.25, -2.75, -2.0, 2.0, z, z + 0.5, (20, 20, 22), size=0.25)            # pad ribs
+    m.box(16.0, 18.0, -2.25, 2.25, -1.0, 2.0, STEEL, size=0.25)                          # receiver end cap / sling loop
+    m.box(16.5, 17.5, 2.25, 3.0, -0.5, 1.5, STEEL, size=0.25)
 
     # ---- pistol grip and trigger
     m.part = 'pistol_grip'
@@ -161,14 +168,20 @@ def build():
 
     # ---- handguard (fixed) and barrel group (barrel, heat shield, gas block, front sight, carry handle)
     m.part = 'handguard'
+    # a quad rail: a box with rail teeth along the bottom and both sides, as the old model's handguard
     m.box(57.0, 84.0, -3.0, 3.0, -5.5, -1.0, BLACK, size=0.5, edge=0.25, bevel=0.5)
-    for i in range(12):                                     # vents along the sides
-        x = 59.0 + i * 2.0
-        for s in ('+y', '-y'):
-            m.groove([(x, -3.0), (x, -2.0)], s, depth=2, width=2)
-    for i in range(26):                                     # rail teeth under the handguard
+    for i in range(26):
         x = 57.5 + i * 1.0
-        m.box(x, x + 0.5, -1.5, 1.5, -6.25, -5.5, BLACK, size=0.25)
+        m.box(x, x + 0.5, -1.5, 1.5, -6.25, -5.5, BLACK, size=0.25)                      # bottom rail
+        if 60 <= x <= 80:
+            for y0, y1 in ((3.0, 3.75), (-3.75, -3.0)):
+                m.box(x, x + 0.5, y0, y1, -4.25, -2.25, BLACK, size=0.25)                  # side rails
+    m.box(59.5, 80.5, 3.0, 3.25, -4.5, -2.0, STEEL, size=0.25)                            # rail bases
+    m.box(59.5, 80.5, -3.25, -3.0, -4.5, -2.0, STEEL, size=0.25)
+    # sling ring on the left side, near the front
+    for t in range(16):
+        a_ = t / 16 * 2 * math.pi
+        m.put(81.0 + 1.25 * math.cos(a_) - 0.125, 3.75, -3.25 + 1.25 * math.sin(a_) - 0.125, BRIGHT, 0.25)
     m.part = 'barrel'
     m.cyl(55.0, 92.0, 0.0, 0.0, 1.0, STEEL, edge=0.25)
     m.cyl(91.0, 97.0, 0.0, 0.0, 1.25, BLACK, edge=0.25)
@@ -208,9 +221,11 @@ def build():
     m.box(58.0, 64.0, -GL_R, GL_R, GL_ZC - GL_R, -5.25, GL, size=0.5, edge=0.25, bevel=0.75)      # breech block
     m.box(57.0, 58.0, -0.75, 0.75, GL_ZC - 1.0, -5.5, GL, size=0.25)
     m.part = 'gl_guard'
-    m.box(50.0, 58.0, -0.75, 0.75, -14.0, -13.25, GL, size=0.25)
-    m.box(50.0, 50.75, -0.75, 0.75, -14.0, -9.5, GL, size=0.25)
-    m.box(56.0, 58.5, -1.0, 1.0, -12.5, -8.0, GL, size=0.5)
+    # the launcher's trigger guard: a closed loop from the breech block back to a post under the receiver
+    m.box(49.5, 58.0, -0.75, 0.75, -14.0, -13.25, GL, size=0.25)                 # bottom bar
+    m.box(49.5, 50.5, -0.75, 0.75, -14.0, -5.75, GL, size=0.25)                  # rear post up to the receiver
+    m.box(56.0, 58.5, -1.0, 1.0, -13.5, -8.0, GL, size=0.5)                      # front post into the breech block
+    m.box(50.5, 53.0, -0.5, 0.5, -6.75, -5.75, GL, size=0.25)                    # latch lever
     m.part = 'gl_trigger'
     fp.trigger(m, 54.0, -9.5, STEEL, length=2.5, curve=0.75, part='gl_trigger')
     m.part = 'gl_tube'
@@ -368,7 +383,7 @@ def _belt_pose(pose, kind, box_m=None):
 def poses():
     """The reload, step by step, plus firing frames. Each pose: (name, {part: value or 4x4, '_hide': [...]})."""
     P = []
-    hide_gl = ['gl_round']
+    hide_gl = ['gl_round', 'belt_tab']      # the tab is only out while a fresh belt goes in
     P.append(('idle', {'_hide': hide_gl}))
     P.append(('fire', {'trigger': 14, 'bolt': 0, '_hide': hide_gl}))
     P.append(('cover_open', {'feed_cover': 78, '_hide': hide_gl}))
@@ -378,16 +393,16 @@ def poses():
     P.append(('box_out', p))
     p = _belt_pose({'feed_cover': 78}, 'box', box_out_mat(0.55))
     p['ammo_box'] = box_out_mat(0.55)
-    p['_hide'] = hide_gl
+    p['_hide'] = ['gl_round']
     P.append(('box_coming_in', p))
     p = _belt_pose({'feed_cover': 78}, 'box', None)
-    p['_hide'] = hide_gl
+    p['_hide'] = ['gl_round']
     P.append(('box_in', p))
     p = _belt_pose({'feed_cover': 78}, 'lift', None)
-    p['_hide'] = hide_gl
+    p['_hide'] = ['gl_round']
     P.append(('belt_lifted', p))
     p = _belt_pose({'feed_cover': 78}, 'fed', None)
-    p['_hide'] = hide_gl
+    p['_hide'] = ['gl_round']
     P.append(('belt_in_tray', p))
     P.append(('cover_closed', {'_hide': hide_gl}))
     P.append(('handle_back', {'charging_handle': CH_TRAVEL, 'bolt': CH_TRAVEL, '_hide': hide_gl}))

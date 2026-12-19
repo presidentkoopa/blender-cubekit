@@ -17,12 +17,12 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | trigger | hinge | (34.25, 0, -5) | (0, 1, 0) | 0 to 14 deg | receiver | pulled: swings back about its top |
 | trigger_guard | fixed |  |  |  | receiver |  |
 | barrel | slide |  | (1, 0, 0) | 0 to 30 units | receiver | quick-change barrel: unlocks and slides forward |
+| gl_guard | fixed |  |  |  | gl_mount |  |
 | rear_sight | fixed |  |  |  | feed_cover | rides on the cover |
 | handguard | fixed |  |  |  | receiver | the off hand rests here |
 | gl_mount | fixed |  |  |  | handguard | launcher breech block, rail mount |
 | front_sight | fixed |  |  |  | barrel |  |
 | carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
-| gl_guard | fixed |  |  |  | gl_mount |  |
 | gl_trigger | hinge | (54.25, 0, -9.5) | (0, 1, 0) | 0 to 14 deg | gl_mount |  |
 | belt_tab | free | (0, 0, 0) |  |  |  | the starter tab: what the hand pinches to lift the belt into the tray |
 | belt_00 | free | (0, 0, 0) |  |  |  | round + link 0 from the head; placed along the belt path per pose |
