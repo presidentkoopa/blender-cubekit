@@ -524,3 +524,7 @@ NESTED = [('ammo_box', 'belt_%02d' % i) for i in range(BELT_LINKS)] + \
 TIMELINE = [('idle', 3), ('cover_open', 6), ('box_out', 7), ('box_coming_in', 6), ('box_in', 4), ('belt_lifted', 6),
             ('belt_in_tray', 6), ('cover_closed', 6), ('handle_back', 4), ('handle_home', 4), ('gl_open', 5),
             ('gl_round_in', 5), ('gl_loaded', 4), ('gl_closed', 5), ('idle', 3)]
+
+# MD3 surfaces: one per part, except these groups (each still moves piece by piece in every frame). Keeps the export
+# under the engine's 32 surfaces that MODELDEF SurfaceSkin can address (found in QuestZDoom 17.3, iteration 28).
+GROUPS = {'belt': ['belt_tab'] + ['belt_%02d' % i for i in range(BELT_LINKS)], 'spent': ['spent_case', 'spent_link']}

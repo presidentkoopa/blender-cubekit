@@ -75,7 +75,7 @@ def main(tag='iter'):
               (fr.render(idle, -35, 22, 640, bounds=b2, aspect=0.5), 'CubeKit, player view')]
     fr.sheet(items, 2, 'beside the old model, same scale').save(os.path.join(rdir, tag + '_beside.png'))
     fr.render(idle, -30, 18, 900, aspect=0.6).save(os.path.join(rdir, tag + '_hero.png'))
-    files = forge_md3.export(rig, P, os.path.join(HERE, 'export'), 'machinegun_hud', xform=TO_GAME)
+    files = forge_md3.export(rig, P, os.path.join(HERE, 'export'), 'machinegun_hud', xform=TO_GAME, groups=mg.GROUPS)
     # read the written MD3 back and draw it in the game's frame next to the old model: checks the exporter
     out = md3io.read_md3(open(os.path.join(HERE, 'export', 'machinegun_hud.md3'), 'rb').read())
     skin = Image.open(os.path.join(HERE, 'export', 'machinegun_hud.png'))
@@ -105,6 +105,26 @@ def main(tag='iter'):
     for _, p in steps:
         p['_hide'] = [h for h in p.get('_hide', []) if h != 'belt_tab']
     forge_md3.export(rig, steps, ed, 'machinegun_hud_belt_ramp', TO_GAME, per_part=False, only=belt)
+    # MODELDEF for layers: one MD3, each layer showing only its parts (SurfaceSkin clear), as MODELDEF.rsr does
+    place = ['Scale -1.0 1.0 1.0', 'Offset -0.612 -3.967 0.0', 'ZOffset -2.037', 'AngleOffset 3.854',
+             'PitchOffset 3.363', 'RollOffset 10.974', 'NoInterpolation']
+    names = [n for n, _ in P]
+    moving = ['feed_cover', 'rear_sight', 'ammo_box', 'belt_tab'] + ['belt_%02d' % i for i in range(mg.BELT_LINKS)] + \
+             ['charging_handle', 'bolt', 'gl_tube', 'gl_round']
+    gun = [p for p in rig.order if p not in moving]
+    L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    layers = [('RQMG', gun, [('A', 0), ('B', names.index('fire'))]),
+              ('RQMC', ['feed_cover', 'rear_sight'], [(L[i], k) for i, k in enumerate(
+                  [names.index(n) for n in ('idle', 'cover_open')])]),
+              ('RQMB', ['ammo_box', 'belt_tab'] + ['belt_%02d' % i for i in range(mg.BELT_LINKS)], [(L[i], k) for i, k in enumerate(
+                  [names.index(n) for n in ('idle', 'box_out', 'box_coming_in', 'box_in', 'belt_lifted', 'belt_in_tray')])]),
+              ('RQMH', ['charging_handle', 'bolt'], [(L[i], k) for i, k in enumerate(
+                  [names.index(n) for n in ('idle', 'handle_back')])]),
+              ('RQMT', ['gl_tube', 'gl_round'], [(L[i], k) for i, k in enumerate(
+                  [names.index(n) for n in ('idle', 'gl_open', 'gl_round_in', 'gl_loaded')])])]
+    with open(os.path.join(HERE, 'export', 'MODELDEF.layers.txt'), 'w') as fh:
+        fh.write(forge_md3.modeldef(rig, 'Machinegun', 'models/bd/Machinegun_hud', 'machinegun_hud', place, layers,
+                                    groups=mg.GROUPS))
     # one design, two models: the world pickup as a voxel (one whole cube = one voxel), forge_kvx
     import forge_kvx
     forge_kvx.write(mg.build(), os.path.join(HERE, 'export', 'machinegun_pickup.kvx'), unit=1.0)

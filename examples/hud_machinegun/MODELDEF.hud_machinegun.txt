@@ -35,6 +35,12 @@ Model Machinegun
 	FrameIndex MGN2 V 0 10			// handle home
 }
 
+// ---------------------------------------------------------------- B0: layers from ONE file (tested in the engine)
+// export/MODELDEF.layers.txt (written by make.py with forge_md3.modeldef): the same machinegun_hud.md3 drawn as five
+// layers (gun RQMG, cover RQMC, box + belt RQMB, handle + bolt RQMH, launcher tube + round RQMT); each layer shows only
+// its surfaces (the rest get rsr_clear.png, as MODELDEF.rsr does for Machinegun_rsr.md3) and has its own frame.
+// Proven in QuestZDoom 17.3: renders/i28_engine_layers_qzdoom17.3.png. Limit: SurfaceSkin reaches surfaces 0-31.
+
 // ---------------------------------------------------------------- B: hand-driven parts, a PSprite layer each
 // The VR reload (zscript/rsr) already draws moving parts on their own layers (rsr_m203.zs: the launcher's tube,
 // layers 2130-2131). A part a hand moves gets a layer and a ramp file: the layer's frame letter = the hand's

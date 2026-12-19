@@ -107,6 +107,9 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
 
 ## Found on this branch, for the next one
 
+- **32 surfaces for SurfaceSkin.** QuestZDoom 17.3 refuses `SurfaceSkin` on surface 32 and up. Parts that share a
+  layer should share a surface by default (built: `export(groups=)`; next: choose the groups from the layers).
+
 - **Hands through the series' HUD chain.** Drawing `fbx_hv_Machinegun_R.md3` with MODELDEF.rsq's numbers through
   `gunplace.to_local_ao` did not land it on the grip, even on the old gun: the hand's own layer placement (hook) has
   a step more. Worth solving once, in CubeKit, so every HUD model can be checked with its real hand.

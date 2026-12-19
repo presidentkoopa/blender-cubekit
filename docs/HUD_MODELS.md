@@ -76,16 +76,25 @@ through `forge_bl.py` when you want to hand-edit).
 - **The engine blends frames in straight lines.** A hinged cover blended from 0 to 80 degrees gets shorter half way.
   Hand-driven parts therefore come as **ramps**: a frame every 10 degrees (cover) or 2 units (handle), and the script
   picks the frame from the hand's position. Use `NoInterpolation` where a part jumps.
+- **Layers from ONE file (proven in the engine).** `forge_md3.modeldef(rig, cls, path, name, place, layers)` writes
+  a MODELDEF block per layer: the same MD3, with `SurfaceSkin` giving every surface that is not this layer's a clear
+  skin (BD22 VR Reloaded's `MODELDEF.rsr` already does this to split `Machinegun_rsr.md3` into gun and box). Each layer
+  shows its own frame, so the cover can be up while the belt is half lifted and the launcher open. In QuestZDoom 17.3
+  five actors on one spot built one gun that way (`examples/hud_machinegun/engine_probe/layers/`).
+- **At most 32 surfaces.** `SurfaceSkin` refuses surface 32 and up ("Invalid MD3 Surface 32"). A surface is only a
+  group of vertices: parts that share a layer can share a surface and still move separately in every frame
+  (`export(..., groups={'belt': [...]})`). The Machinegun: 41 parts, 24 surfaces.
 - **A part per layer.** The existing VR reload already draws moving parts on their own PSprite layers (the rifle
   launcher's tube, `rsr_m203.zs`, layers 2130-2131). A ramp MD3 per part fits that: the layer's sprite frame picks the
   ramp frame. All part files share one space, so every layer uses the gun's own Scale / Offset / angles.
 - **Winding and normals.** Front faces are clockwise seen from outside (as `kvx2md3.py`, proven in QuestZDoom);
   `forge_md3` works it out per face after `xform`, so a mirrored export is still right. Normals are flat and outward.
   (A bug found by `tests/run_hud.py`: a straight-down normal must pack as latitude 128 in the HIGH byte.)
-- **Size.** The Machinegun: 6 600 quads, 37 surfaces, 15 frames, 3.4 MB; the old model is 5.1 MB.
+- **Size.** The Machinegun: 7 800 quads, 24 surfaces (41 parts), 15 frames, about 4 MB; the old model is 5.1 MB.
 
 ## Known limits
 
+- 32 surfaces at most for `SurfaceSkin` (above); `forge_md3.export` warns, `modeldef` refuses.
 - MD3's own limit is 4 096 vertices per surface in Quake 3; GZDoom does not hold to it, but a tool that does would
   need big parts split (`kvx2md3.py` has `--split`).
 - Old GZDoom builds allowed 4 models per frame (`MAX_MODELS_PER_FRAME`); 37 part files in separate model slots of one

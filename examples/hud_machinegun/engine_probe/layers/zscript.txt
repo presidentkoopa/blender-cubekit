@@ -1,0 +1,19 @@
+version "4.14"
+class MGLG : Actor { Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; } States { Spawn: RQMG A -1; Stop; } }
+class MGLC : Actor { Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; } States { Spawn: RQMC A -1; Stop; } }
+class MGLB : Actor { Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; } States { Spawn: RQMB A -1; Stop; } }
+class MGLH : Actor { Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; } States { Spawn: RQMH A -1; Stop; } }
+class MGLT : Actor { Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; } States { Spawn: RQMT A -1; Stop; } }
+// five actors on one spot, each drawing only its layer's surfaces (SurfaceSkin clear for the rest), each at its own
+// frame: the gun at rest, the cover up, the belt lifted, the handle back, the launcher open with a round going in
+class MGLShow : EventHandler
+{
+	override void WorldTick()
+	{
+		if (level.maptime != 5) return;
+		let p = players[consoleplayer].mo;
+		Vector2 at = p.pos.xy + Actor.AngleToVector(p.angle, 95);
+		static const Name CL[] = {'MGLG', 'MGLC', 'MGLB', 'MGLH', 'MGLT'};
+		for (int i = 0; i < 5; i++) { let a = Actor.Spawn(CL[i], (at, p.pos.z + 38), NO_REPLACE); if (a) a.angle = p.angle + 90; }
+	}
+}

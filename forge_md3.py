@@ -34,48 +34,80 @@ def palette(rig):
     return img, uv
 
 
-def _surface(rig, part, poses, uvmap, xform, skin):
-    faces = rig.parts[part]
+def _surface(rig, part, poses, uvmap, xform, skin, name=None):
+    """One MD3 surface from one part, or from a list of parts (a group: they still move one by one, frame by frame;
+    a surface is only a group of vertices that share a skin slot)."""
+    parts = [part] if isinstance(part, str) else list(part)
+    faces = [(p, f) for p in parts for f in rig.parts[p]]
     tris, uvs = [], []
     # the engine's front side is CLOCKWISE seen from outside (the cross product points in), as kvx2md3 writes it;
     # worked out per face after xform, so a mirroring xform (det < 0) still comes out right
     X = np.eye(4) if xform is None else xform
-    for k, (pts, d, rgb) in enumerate(faces):
+    for k, (p, (pts, d, rgb)) in enumerate(faces):
         b = 4 * k
-        q = [X[:3, :3] @ np.asarray(p, float) for p in pts[:3]]
+        q = [X[:3, :3] @ np.asarray(v, float) for v in pts[:3]]
         n = X[:3, :3] @ np.asarray(d, float)
         if np.dot(np.cross(q[1] - q[0], q[2] - q[0]), n) > 0:
             tris += [(b, b + 2, b + 1), (b, b + 3, b + 2)]
         else:
             tris += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
         uvs += [uvmap[rgb]] * 4
-    P = np.array([p for pts, d, rgb in faces for p in pts], float).reshape(-1, 3)
-    D = np.repeat(np.array([d for pts, d, rgb in faces], float).reshape(-1, 3), 4, axis=0)
     frames, normals = [], []
     for pose in poses:
-        m = rig.world(pose, part)
-        if xform is not None:
-            m = xform @ m
-        r = m[:3, :3]
-        if part in pose.get('_hide', ()):          # a part not in this pose: folded to one point (draws nothing)
-            vs = np.zeros_like(P)
-        else:
-            vs = P @ r.T + m[:3, 3]
-        frames.append(vs)
-        normals.append(D @ r.T)
-    return {'name': part, 'shader': skin, 'tris': tris, 'uv': uvs, 'frames': frames, 'normals': normals}
+        V, N = [], []
+        for p in parts:
+            m = rig.world(pose, p)
+            if xform is not None:
+                m = xform @ m
+            r = m[:3, :3]
+            P = np.array([v for pts, d, rgb in rig.parts[p] for v in pts], float).reshape(-1, 3)
+            D = np.repeat(np.array([d for pts, d, rgb in rig.parts[p]], float).reshape(-1, 3), 4, axis=0)
+            if p in pose.get('_hide', ()):          # a part not in this pose: folded to one point (draws nothing)
+                V.append(np.zeros_like(P))
+            else:
+                V.append(P @ r.T + m[:3, 3])
+            N.append(D @ r.T)
+        frames.append(np.concatenate(V) if V else np.zeros((0, 3)))
+        normals.append(np.concatenate(N) if N else np.zeros((0, 3)))
+    return {'name': name or parts[0], 'shader': skin, 'tris': tris, 'uv': uvs, 'frames': frames, 'normals': normals}
 
 
-def export(rig, poses, out_dir, name, xform=None, per_part=True, only=None):
+MAX_SURFACES = 32        # QuestZDoom 17.3 / GZDoom: SurfaceSkin takes surfaces 0-31 ("Invalid MD3 Surface 32")
+
+
+def surface_groups(rig, groups=None, only=None):
+    """[(surface name, [parts])]: one surface per part, except the parts named in groups {surface: [parts]}."""
+    groups = groups or {}
+    grouped = {p: g for g, ps in groups.items() for p in ps}
+    out, seen = [], set()
+    for p in rig.order:
+        if only is not None and p not in only:
+            continue
+        g = grouped.get(p)
+        if g is None:
+            out.append((p, [p]))
+        elif g not in seen:
+            seen.add(g)
+            out.append((g, [q for q in groups[g] if q in rig.parts and (only is None or q in only)]))
+    return out
+
+
+def export(rig, poses, out_dir, name, xform=None, per_part=True, only=None, groups=None):
     """poses: [(pose name, pose dict)]. Writes <name>.md3, <name>.png, parts/<name>_<part>.md3. -> file list.
-    only: a list of parts to write (a sub-assembly: the belt and its tab, the box with the belt in it)."""
+    only: a list of parts to write (a sub-assembly: the belt and its tab, the box with the belt in it).
+    groups: {surface name: [parts]} written as one surface each (they still move separately in every frame): keeps
+    a model under the engine's 32 addressable surfaces (MAX_SURFACES)."""
     os.makedirs(out_dir, exist_ok=True)
     img, uvmap = palette(rig)
     skin = name + '.png'
     img.save(os.path.join(out_dir, skin))
     pdicts = [p for _, p in poses]
     fnames = [n[:15] for n, _ in poses]
-    surfs = [_surface(rig, part, pdicts, uvmap, xform, skin) for part in rig.order if only is None or part in only]
+    sg = surface_groups(rig, groups, only)
+    if len(sg) > MAX_SURFACES:
+        print('forge_md3: %s has %d surfaces; only %d can be given skins in MODELDEF (pass groups=)' % (
+            name, len(sg), MAX_SURFACES))
+    surfs = [_surface(rig, ps, pdicts, uvmap, xform, skin, g) for g, ps in sg]
     files = [os.path.join(out_dir, skin)]
     path = os.path.join(out_dir, name + '.md3')
     md3io.write_md3(path, name, surfs, fnames)
@@ -109,3 +141,28 @@ def export_ramp(rig, part, values, out_dir, name, xform=None, base_pose=None, wi
     md3io.write_md3(path, part, surfs, [('f%d' % i) if isinstance(v, np.ndarray) else ('%g' % v)[:15]
                                         for i, v in enumerate(values)])
     return path
+
+
+def modeldef(rig, cls, path, name, place, layers, clear='rsr_clear.png', only=None, groups=None):
+    """MODELDEF text for one MD3 with a surface per part (export()), drawn as several layers: each layer shows only
+    its own parts by giving every other surface a fully transparent skin (SurfaceSkin <model> <surface> clear), the
+    way BD22 VR Reloaded's hand reload already splits Machinegun_rsr.md3 into gun and box (MODELDEF.rsr).
+    place: the MODELDEF lines that place the gun (Scale, Offset, angles), as a list of strings.
+    layers: [(sprite, [parts shown], [(frame letter, md3 frame), ...]), ...]."""
+    order = surface_groups(rig, groups, only)
+    if len(order) > MAX_SURFACES:
+        raise ValueError('%d surfaces: SurfaceSkin reaches only %d (group parts: groups=)' % (len(order), MAX_SURFACES))
+    out = ['// written by CubeKit forge_md3.modeldef: %s, %d surfaces' % (name, len(order))]
+    for sprite, parts, frames in layers:
+        out.append('Model %s\t// layer %s: %s' % (cls, sprite, ', '.join(parts)))
+        out.append('{')
+        out.append('\tPath "%s"' % path)
+        out.append('\tModel 0 "%s.md3"' % name)
+        for i, (g, ps) in enumerate(order):
+            shown = any(p in parts for p in ps)
+            out.append('\tSurfaceSkin 0 %d "%s"\t// %s' % (i, (name + '.png') if shown else clear, g))
+        out += ['\t' + line for line in place]
+        for letter, f in frames:
+            out.append('\tFrameIndex %s %s 0 %d' % (sprite, letter, f))
+        out.append('}')
+    return '\n'.join(out) + '\n'

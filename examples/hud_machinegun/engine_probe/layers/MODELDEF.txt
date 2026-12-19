@@ -1,0 +1,165 @@
+// written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
+Model MGLG	// layer RQMG: receiver, stock, pistol_grip, barrel, feed_tray, trigger, trigger_guard, gl_guard, handguard, gl_mount, front_sight, carry_handle, gl_sight_base, gl_sight, gl_trigger, spent_case, spent_link
+{
+	Path "models/mghud"
+	Model 0 "machinegun_hud.md3"
+	SurfaceSkin 0 0 "machinegun_hud.png"	// receiver
+	SurfaceSkin 0 1 "machinegun_hud.png"	// stock
+	SurfaceSkin 0 2 "machinegun_hud.png"	// pistol_grip
+	SurfaceSkin 0 3 "machinegun_hud.png"	// barrel
+	SurfaceSkin 0 4 "rsr_clear.png"	// ammo_box
+	SurfaceSkin 0 5 "rsr_clear.png"	// bolt
+	SurfaceSkin 0 6 "machinegun_hud.png"	// feed_tray
+	SurfaceSkin 0 7 "machinegun_hud.png"	// trigger
+	SurfaceSkin 0 8 "machinegun_hud.png"	// trigger_guard
+	SurfaceSkin 0 9 "machinegun_hud.png"	// gl_guard
+	SurfaceSkin 0 10 "rsr_clear.png"	// feed_cover
+	SurfaceSkin 0 11 "rsr_clear.png"	// rear_sight
+	SurfaceSkin 0 12 "rsr_clear.png"	// charging_handle
+	SurfaceSkin 0 13 "machinegun_hud.png"	// handguard
+	SurfaceSkin 0 14 "machinegun_hud.png"	// gl_mount
+	SurfaceSkin 0 15 "rsr_clear.png"	// gl_tube
+	SurfaceSkin 0 16 "machinegun_hud.png"	// front_sight
+	SurfaceSkin 0 17 "machinegun_hud.png"	// carry_handle
+	SurfaceSkin 0 18 "machinegun_hud.png"	// gl_sight_base
+	SurfaceSkin 0 19 "machinegun_hud.png"	// gl_sight
+	SurfaceSkin 0 20 "machinegun_hud.png"	// gl_trigger
+	SurfaceSkin 0 21 "rsr_clear.png"	// belt
+	SurfaceSkin 0 22 "machinegun_hud.png"	// spent
+	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
+	Scale 1.0 1.0 1.0
+	PitchOffset 34.6
+	FrameIndex RQMG A 0 0
+}
+// written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
+Model MGLC	// layer RQMC: feed_cover, rear_sight
+{
+	Path "models/mghud"
+	Model 0 "machinegun_hud.md3"
+	SurfaceSkin 0 0 "rsr_clear.png"	// receiver
+	SurfaceSkin 0 1 "rsr_clear.png"	// stock
+	SurfaceSkin 0 2 "rsr_clear.png"	// pistol_grip
+	SurfaceSkin 0 3 "rsr_clear.png"	// barrel
+	SurfaceSkin 0 4 "rsr_clear.png"	// ammo_box
+	SurfaceSkin 0 5 "rsr_clear.png"	// bolt
+	SurfaceSkin 0 6 "rsr_clear.png"	// feed_tray
+	SurfaceSkin 0 7 "rsr_clear.png"	// trigger
+	SurfaceSkin 0 8 "rsr_clear.png"	// trigger_guard
+	SurfaceSkin 0 9 "rsr_clear.png"	// gl_guard
+	SurfaceSkin 0 10 "machinegun_hud.png"	// feed_cover
+	SurfaceSkin 0 11 "machinegun_hud.png"	// rear_sight
+	SurfaceSkin 0 12 "rsr_clear.png"	// charging_handle
+	SurfaceSkin 0 13 "rsr_clear.png"	// handguard
+	SurfaceSkin 0 14 "rsr_clear.png"	// gl_mount
+	SurfaceSkin 0 15 "rsr_clear.png"	// gl_tube
+	SurfaceSkin 0 16 "rsr_clear.png"	// front_sight
+	SurfaceSkin 0 17 "rsr_clear.png"	// carry_handle
+	SurfaceSkin 0 18 "rsr_clear.png"	// gl_sight_base
+	SurfaceSkin 0 19 "rsr_clear.png"	// gl_sight
+	SurfaceSkin 0 20 "rsr_clear.png"	// gl_trigger
+	SurfaceSkin 0 21 "rsr_clear.png"	// belt
+	SurfaceSkin 0 22 "rsr_clear.png"	// spent
+	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
+	Scale 1.0 1.0 1.0
+	PitchOffset 34.6
+	FrameIndex RQMC A 0 2
+}
+// written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
+Model MGLB	// layer RQMB: ammo_box, belt_tab, belt_00, belt_01, belt_02, belt_03, belt_04, belt_05, belt_06, belt_07, belt_08, belt_09, belt_10, belt_11, belt_12, belt_13, belt_14, belt_15
+{
+	Path "models/mghud"
+	Model 0 "machinegun_hud.md3"
+	SurfaceSkin 0 0 "rsr_clear.png"	// receiver
+	SurfaceSkin 0 1 "rsr_clear.png"	// stock
+	SurfaceSkin 0 2 "rsr_clear.png"	// pistol_grip
+	SurfaceSkin 0 3 "rsr_clear.png"	// barrel
+	SurfaceSkin 0 4 "machinegun_hud.png"	// ammo_box
+	SurfaceSkin 0 5 "rsr_clear.png"	// bolt
+	SurfaceSkin 0 6 "rsr_clear.png"	// feed_tray
+	SurfaceSkin 0 7 "rsr_clear.png"	// trigger
+	SurfaceSkin 0 8 "rsr_clear.png"	// trigger_guard
+	SurfaceSkin 0 9 "rsr_clear.png"	// gl_guard
+	SurfaceSkin 0 10 "rsr_clear.png"	// feed_cover
+	SurfaceSkin 0 11 "rsr_clear.png"	// rear_sight
+	SurfaceSkin 0 12 "rsr_clear.png"	// charging_handle
+	SurfaceSkin 0 13 "rsr_clear.png"	// handguard
+	SurfaceSkin 0 14 "rsr_clear.png"	// gl_mount
+	SurfaceSkin 0 15 "rsr_clear.png"	// gl_tube
+	SurfaceSkin 0 16 "rsr_clear.png"	// front_sight
+	SurfaceSkin 0 17 "rsr_clear.png"	// carry_handle
+	SurfaceSkin 0 18 "rsr_clear.png"	// gl_sight_base
+	SurfaceSkin 0 19 "rsr_clear.png"	// gl_sight
+	SurfaceSkin 0 20 "rsr_clear.png"	// gl_trigger
+	SurfaceSkin 0 21 "machinegun_hud.png"	// belt
+	SurfaceSkin 0 22 "rsr_clear.png"	// spent
+	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
+	Scale 1.0 1.0 1.0
+	PitchOffset 34.6
+	FrameIndex RQMB A 0 6
+}
+// written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
+Model MGLH	// layer RQMH: charging_handle, bolt
+{
+	Path "models/mghud"
+	Model 0 "machinegun_hud.md3"
+	SurfaceSkin 0 0 "rsr_clear.png"	// receiver
+	SurfaceSkin 0 1 "rsr_clear.png"	// stock
+	SurfaceSkin 0 2 "rsr_clear.png"	// pistol_grip
+	SurfaceSkin 0 3 "rsr_clear.png"	// barrel
+	SurfaceSkin 0 4 "rsr_clear.png"	// ammo_box
+	SurfaceSkin 0 5 "machinegun_hud.png"	// bolt
+	SurfaceSkin 0 6 "rsr_clear.png"	// feed_tray
+	SurfaceSkin 0 7 "rsr_clear.png"	// trigger
+	SurfaceSkin 0 8 "rsr_clear.png"	// trigger_guard
+	SurfaceSkin 0 9 "rsr_clear.png"	// gl_guard
+	SurfaceSkin 0 10 "rsr_clear.png"	// feed_cover
+	SurfaceSkin 0 11 "rsr_clear.png"	// rear_sight
+	SurfaceSkin 0 12 "machinegun_hud.png"	// charging_handle
+	SurfaceSkin 0 13 "rsr_clear.png"	// handguard
+	SurfaceSkin 0 14 "rsr_clear.png"	// gl_mount
+	SurfaceSkin 0 15 "rsr_clear.png"	// gl_tube
+	SurfaceSkin 0 16 "rsr_clear.png"	// front_sight
+	SurfaceSkin 0 17 "rsr_clear.png"	// carry_handle
+	SurfaceSkin 0 18 "rsr_clear.png"	// gl_sight_base
+	SurfaceSkin 0 19 "rsr_clear.png"	// gl_sight
+	SurfaceSkin 0 20 "rsr_clear.png"	// gl_trigger
+	SurfaceSkin 0 21 "rsr_clear.png"	// belt
+	SurfaceSkin 0 22 "rsr_clear.png"	// spent
+	SurfaceSkin 0 23 "rsr_clear.png"	// gl_round
+	Scale 1.0 1.0 1.0
+	PitchOffset 34.6
+	FrameIndex RQMH A 0 9
+}
+// written by CubeKit forge_md3.modeldef: machinegun_hud, 24 surfaces
+Model MGLT	// layer RQMT: gl_tube, gl_round
+{
+	Path "models/mghud"
+	Model 0 "machinegun_hud.md3"
+	SurfaceSkin 0 0 "rsr_clear.png"	// receiver
+	SurfaceSkin 0 1 "rsr_clear.png"	// stock
+	SurfaceSkin 0 2 "rsr_clear.png"	// pistol_grip
+	SurfaceSkin 0 3 "rsr_clear.png"	// barrel
+	SurfaceSkin 0 4 "rsr_clear.png"	// ammo_box
+	SurfaceSkin 0 5 "rsr_clear.png"	// bolt
+	SurfaceSkin 0 6 "rsr_clear.png"	// feed_tray
+	SurfaceSkin 0 7 "rsr_clear.png"	// trigger
+	SurfaceSkin 0 8 "rsr_clear.png"	// trigger_guard
+	SurfaceSkin 0 9 "rsr_clear.png"	// gl_guard
+	SurfaceSkin 0 10 "rsr_clear.png"	// feed_cover
+	SurfaceSkin 0 11 "rsr_clear.png"	// rear_sight
+	SurfaceSkin 0 12 "rsr_clear.png"	// charging_handle
+	SurfaceSkin 0 13 "rsr_clear.png"	// handguard
+	SurfaceSkin 0 14 "rsr_clear.png"	// gl_mount
+	SurfaceSkin 0 15 "machinegun_hud.png"	// gl_tube
+	SurfaceSkin 0 16 "rsr_clear.png"	// front_sight
+	SurfaceSkin 0 17 "rsr_clear.png"	// carry_handle
+	SurfaceSkin 0 18 "rsr_clear.png"	// gl_sight_base
+	SurfaceSkin 0 19 "rsr_clear.png"	// gl_sight
+	SurfaceSkin 0 20 "rsr_clear.png"	// gl_trigger
+	SurfaceSkin 0 21 "rsr_clear.png"	// belt
+	SurfaceSkin 0 22 "rsr_clear.png"	// spent
+	SurfaceSkin 0 23 "machinegun_hud.png"	// gl_round
+	Scale 1.0 1.0 1.0
+	PitchOffset 34.6
+	FrameIndex RQMT A 0 12
+}
