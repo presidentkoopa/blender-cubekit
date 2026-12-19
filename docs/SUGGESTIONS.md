@@ -10,7 +10,9 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
 1. **Hands in the poses.** A HUD model is gun + hands. The rig should take a hand (the series' fitted hand MD3s, or a
    CubeKit hand) as parts with their own joints, parented to the grip or to the part they hold, so a pose is "cover
    up, the off hand on the latch". Why: the reload proposal is all about where the hand is; today it can only be
-   described.
+   described. (Half built: `examples/hud_machinegun/hands.py` places blocky gloves per pose by a grab point in the
+   held part's rest frame, so the hand rides the part; next: real finger joints, the series' fitted hands, and
+   moving the grab-point idea into `forge_rig` as `rig.grab(...)`.)
 2. **Pose blending and in-betweens made by the kit.** Today each pose is written by hand. A `rig.tween(pose_a,
    pose_b, n)` (hinges by angle, free parts by rotation + move, belt by path) would give the in-between frames the
    engine needs (it blends vertices in straight lines, so a turning cover shrinks half way). Why: smooth animations

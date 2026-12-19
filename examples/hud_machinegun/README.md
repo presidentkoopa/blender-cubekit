@@ -8,7 +8,9 @@ outside this repo; this one stays here as the example.
 
 ![hero](renders/i27_hero.png)
 
-The reload, tweened (forge_rig.tween): ![reload](renders/i27_reload.gif)
+The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](renders/i29_reload.gif)
+
+Where the hands go: ![hands](renders/i32_hands.png)
 
 ## Run it
 
@@ -24,6 +26,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | --- | --- |
 | `machinegun.py` | The design: colours and sizes as named settings, `build()` (the gun), `round_model()`, `tab_model()`, `grenade_model()`, the belt path, `machinegun_rig()` (joints), `poses()` (the reload). |
 | `make.py` | Builds, renders, exports, checks. |
+| `hands.py` | Blocky gloves placed per pose at the part they work (pictures only): `python3 hands.py <tag>`. |
 | `RIG.md` | Every part: how it moves, pivot, axis, range, parent (written by make.py). |
 | `VRCHECK.md` | Every grab target: size, distance from the grip, travel (written by make.py). |
 | `export/machinegun_hud.md3` + `.png` | One MD3, 24 surfaces (41 parts: one surface per part, the belt and the spent case + link grouped), 15 frames (one per pose), in the old Machinegun.md3's frame. |
@@ -52,7 +55,11 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i23_pickup_kvx.png` | The same design as a pickup voxel. |
 | `renders/i25_fire.png` | A shot: the belt one link along, link and case out. |
 | `renders/i26_front.png` | The front end beside the old one. |
-| `renders/i27_*` | Final: views, poses, launcher, hero, export check, the reload GIF. |
+| `renders/i27_*`, `i28_engine_layers_qzdoom17.3.png` | Views, poses, launcher, hero, export check; five layers of one MD3 at five frames in the engine. |
+| `renders/i29_reload.gif` | The reload, tweened, the belt blended by its path. |
+| `renders/i30_poses.png` | All 17 poses, collision-free. |
+| `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
+| `renders/i32_hands.png` | Where the hands go, step by step. |
 
 ## The parts (see RIG.md for numbers)
 
