@@ -1,0 +1,23 @@
+version "4.14"
+class MGPose : Actor
+{
+	Default { +NOGRAVITY; +NOBLOCKMAP; Radius 4; Height 4; }
+	States { Spawn: MGHU A 40; MGHU B 40; MGHU C 40; MGHU D 40; MGHU E 40; Loop; }
+}
+class MGShow : EventHandler
+{
+	override void WorldTick()
+	{
+		if (level.maptime != 5) return;
+		let p = players[consoleplayer].mo;
+		for (int i = 0; i < 4; i++)
+		{
+			Vector2 fwd = Actor.AngleToVector(p.angle, 150 + 0 * i);
+			Vector2 side = Actor.AngleToVector(p.angle - 90, (i - 1.5) * 0);
+			Vector3 at = (p.pos.xy + Actor.AngleToVector(p.angle, 95) + Actor.AngleToVector(p.angle + 90, 0), p.pos.z + 38);
+			if (i > 0) break;
+			let a = Actor.Spawn('MGPose', at, NO_REPLACE);
+			if (a) { a.angle = p.angle + 90; a.SetState(a.SpawnState); }
+		}
+	}
+}
