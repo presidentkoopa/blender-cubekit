@@ -1,0 +1,16 @@
+# HUD Machinegun: VR grab check (written by make.py with forge_vrcheck.py)
+
+One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the part centre between the two poses named in make.py, and its direction in the design frame (x muzzle, y left, z up).
+
+| Part | Grabbed by | Size (x, y, z) | Middle side | From the grip | Travel | Check |
+| --- | --- | --- | --- | --- | --- | --- |
+| pistol_grip | main hand (always) | 10.5 x 3.5 x 13.5 | 10.5 | 0.0 |  | ok |
+| trigger | main index finger (button) | 1.0 x 1.0 x 4.0 | 1.0 | 9.1 |  | button |
+| handguard | off hand, steadying | 27.0 x 6.0 x 5.2 | 6.0 | 45.0 |  | ok |
+| feed_cover | off hand: thumb under the latch at the back, lift | 25.5 x 6.0 x 3.2 | 6.0 | 18.7 | 16.0 toward (+0.63, +0.00, +0.77) | ok |
+| ammo_box | off hand: whole hand round the box | 9.2 x 8.0 x 10.8 | 9.2 | 17.1 | 16.9 toward (+0.00, +0.46, -0.89) | ok |
+| belt_tab | off hand: pinch the starter tab | 6.5 x 3.0 x 1.0 | 3.0 | 22.1 | 8.1 toward (+0.00, -0.86, +0.52) | ok |
+| charging_handle | off hand: hook and pull back | 4.5 x 2.8 x 2.8 | 2.8 | 24.8 | 12.0 toward (-1.00, +0.00, +0.00) | ok |
+| gl_tube | off hand round the tube: push forward | 28.0 x 7.0 x 7.0 | 7.0 | 51.8 | 11.0 toward (+1.00, +0.00, +0.00) | ok |
+| gl_round | off hand: a 40 mm round from the belt pouch | 8.0 x 4.5 x 4.5 | 4.5 | 40.4 | 4.0 toward (+1.00, +0.00, +0.00) | ok |
+| carry_handle | off hand (barrel change) | 13.2 x 2.5 x 8.5 | 8.5 | 33.8 |  | ok |

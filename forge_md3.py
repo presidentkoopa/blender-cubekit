@@ -87,3 +87,24 @@ def export(rig, poses, out_dir, name, xform=None, per_part=True):
             md3io.write_md3(p, s['name'], [s], fnames)
             files.append(p)
     return files
+
+
+def export_ramp(rig, part, values, out_dir, name, xform=None, base_pose=None, with_children=()):
+    """One MD3 for ONE hand-driven part, a frame per step along its range (values: degrees or units).
+
+    In the game a part a hand moves is best its own PSprite layer: the script turns the hand's distance along the
+    part's track into a fraction and shows frame round(fraction * (len(values) - 1)). with_children: parts that ride
+    on this one (a sight on a cover) written as more surfaces of the same file."""
+    os.makedirs(out_dir, exist_ok=True)
+    img, uvmap = palette(rig)
+    poses = []
+    for v in values:
+        p = dict(base_pose or {})
+        p[part] = v
+        poses.append(p)
+    skin = name + '.png'
+    surfs = [_surface(rig, pp, poses, uvmap, xform, skin) for pp in (part,) + tuple(with_children)]
+    path = os.path.join(out_dir, '%s_%s_ramp.md3' % (name, part))
+    md3io.write_md3(path, part, surfs, [('f%d' % i) if isinstance(v, np.ndarray) else ('%g' % v)[:15]
+                                        for i, v in enumerate(values)])
+    return path

@@ -14,12 +14,12 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | feed_tray | fixed |  |  |  | receiver | under the cover; the belt lies on it |
 | feed_cover | hinge | (48, 0, 4.5) | (0, 1, 0) | 0 to 80 deg | receiver | hinged at its front; the latch at the back is the grab point; opens rear end up |
 | charging_handle | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | right side; pulled back to rack, then forward |
-| rear_sight | fixed |  |  |  | feed_cover | rides on the cover |
-| trigger_guard | fixed |  |  |  | receiver |  |
 | trigger | hinge | (34.25, 0, -5) | (0, 1, 0) | 0 to 14 deg | receiver | pulled: swings back about its top |
+| trigger_guard | fixed |  |  |  | receiver |  |
+| barrel | slide |  | (1, 0, 0) | 0 to 30 units | receiver | quick-change barrel: unlocks and slides forward |
+| rear_sight | fixed |  |  |  | feed_cover | rides on the cover |
 | handguard | fixed |  |  |  | receiver | the off hand rests here |
 | gl_mount | fixed |  |  |  | handguard | launcher breech block, rail mount |
-| barrel | slide |  | (1, 0, 0) | 0 to 30 units | receiver | quick-change barrel: unlocks and slides forward |
 | front_sight | fixed |  |  |  | barrel |  |
 | carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
 | gl_guard | fixed |  |  |  | gl_mount |  |

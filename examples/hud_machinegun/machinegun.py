@@ -20,8 +20,8 @@ from forge import hash01, mul                       # noqa: E402
 from forge_rig import Rig, mat_rotate, mat_translate, frame_from   # noqa: E402
 
 # ---------------------------------------------------------------- colours (flat, a handful, as the series' voxels)
-BLACK = (40, 41, 44)          # receiver, stock: the old model's near-black, lifted so its shapes read in a headset
-STEEL = (58, 60, 64)          # cover, barrel parts
+BLACK = (47, 48, 52)          # receiver, stock: the old model's near-black, lifted so its shapes read in a headset
+STEEL = (68, 70, 75)          # cover, barrel parts
 DARK = (26, 26, 28)           # bores, slots, rubber
 GREY = (86, 86, 84)           # pistol grip (the old model's grey grip)
 BRIGHT = (128, 130, 134)      # worn steel: feed tray, bolt face, muzzle
@@ -95,6 +95,16 @@ def build():
     m.box(38.0, 46.0, -RCV_W - 1, -RCV_W + 0.5, -3.0, -1.0, None, size=0.25, carve=True)   # ejection port
     m.box(31.0, 50.0, -RCV_W - 0.5, -RCV_W + 0.25, -0.5, 0.25, DARK, size=0.25)            # charging slot
     fp.screws_row(m, '+y', 22.0, 54.0, -3.5, 4, col=(66, 68, 72), kind='hex')
+    fp.screws_row(m, '-y', 22.0, 54.0, -3.5, 4, col=(66, 68, 72), kind='hex')
+    # lower receiver: a step out along the bottom, the trigger housing under it
+    m.box(20.0, 56.5, -RCV_W - 0.25, RCV_W + 0.25, -5.0, -3.75, STEEL, size=0.25)
+    m.box(27.0, 39.0, -1.75, 1.75, -6.0, -5.0, BLACK, size=0.5, edge=0.25)
+    # a raised rib along each side at the bolt line
+    for s_ in ('+y', '-y'):
+        m.raised([(21.0, 1.25), (30.0, 1.25)], s_, STEEL, height=1)
+        m.raised([(50.0, 1.25), (56.0, 1.25)], s_, STEEL, height=1)
+    # front trunnion block and barrel nut
+    m.box(54.0, 57.0, -RCV_W - 0.25, RCV_W + 0.25, -3.5, 3.0, STEEL, size=0.5, edge=0.25)
     # left belt guide: where the belt climbs up to the tray
     m.box(41.0, 47.0, RCV_W, RCV_W + 0.75, -4.0, TRAY_Z + 0.5, STEEL, size=0.25)
     # magwell-like box latch block under the receiver
@@ -136,7 +146,9 @@ def build():
     fp.checker(m, (22.0, 28.0, -16.0, -8.0), '+y', GREY, (70, 70, 68))
     fp.checker(m, (22.0, 28.0, -16.0, -8.0), '-y', GREY, (70, 70, 68))
     m.part = 'trigger_guard'
-    fp.guard(m, 30.5, 38.5, -9.5, -5.0, BLACK, w=1.5, thick=0.75)
+    m.box(30.0, 39.0, -0.75, 0.75, -10.0, -9.25, BLACK, size=0.25)           # a closed loop: bottom bar,
+    m.box(38.25, 39.0, -0.75, 0.75, -9.5, -5.0, BLACK, size=0.25)            # front post,
+    m.box(30.0, 31.0, -0.75, 0.75, -10.0, -8.0, BLACK, size=0.25)            # and the rear into the grip
     m.part = 'trigger'
     fp.trigger(m, 34.0, -5.0, STEEL, length=3.5, curve=1.0, part='trigger')
 
@@ -153,7 +165,7 @@ def build():
     for i in range(12):                                     # vents along the sides
         x = 59.0 + i * 2.0
         for s in ('+y', '-y'):
-            m.groove([(x, -2.0), (x + 1.0, -2.0)], s, depth=2, width=1)
+            m.groove([(x, -3.0), (x, -2.0)], s, depth=2, width=2)
     for i in range(26):                                     # rail teeth under the handguard
         x = 57.5 + i * 1.0
         m.box(x, x + 0.5, -1.5, 1.5, -6.25, -5.5, BLACK, size=0.25)
@@ -196,7 +208,8 @@ def build():
     m.box(58.0, 64.0, -GL_R, GL_R, GL_ZC - GL_R, -5.25, GL, size=0.5, edge=0.25, bevel=0.75)      # breech block
     m.box(57.0, 58.0, -0.75, 0.75, GL_ZC - 1.0, -5.5, GL, size=0.25)
     m.part = 'gl_guard'
-    fp.guard(m, 50.0, 58.0, -14.0, -9.5, GL, w=1.25, thick=0.75)
+    m.box(50.0, 58.0, -0.75, 0.75, -14.0, -13.25, GL, size=0.25)
+    m.box(50.0, 50.75, -0.75, 0.75, -14.0, -9.5, GL, size=0.25)
     m.box(56.0, 58.5, -1.0, 1.0, -12.5, -8.0, GL, size=0.5)
     m.part = 'gl_trigger'
     fp.trigger(m, 54.0, -9.5, STEEL, length=2.5, curve=0.75, part='gl_trigger')
@@ -230,8 +243,9 @@ def tab_model():
     """The belt's starter tab: a flat plate ahead of the first round, the handle a VR hand pinches."""
     m = forge.Model('tab')
     m.part = 'tab'
-    m.box(0.5, 5.5, -1.0, 1.0, -0.25, 0.25, TAB, size=0.25)
-    m.box(2.0, 4.0, -0.5, 0.5, -0.25, 0.25, None, size=0.25, carve=True)
+    m.box(0.0, 6.5, -1.75, 1.25, -0.25, 0.25, TAB, size=0.25)
+    m.box(4.5, 6.0, -1.0, 0.5, -0.5, 0.5, None, size=0.25, carve=True)      # a finger hole at the far end
+    m.box(0.0, 6.5, 0.75, 1.25, -0.5, 0.5, (150, 146, 132), size=0.25)       # a folded edge: stiff, and it reads
     return m
 
 
@@ -255,13 +269,13 @@ def _path_points(kind, box_m=None):
     if kind == 'fed':
         return [(-1.5, TRAY_Z + ROUND_R), (RCV_W + 0.25, TRAY_Z + ROUND_R), (RCV_W + 1.5, TRAY_Z - 1.0),
                 (RCV_W + 1.75, -4.0), (BOX_MOUTH[1], BOX_MOUTH[2] - 1.0), (BOX_MOUTH[1] - 1.0, -12.0),
-                (0.0, -14.0), (-1.0, -16.0)]
+                (1.5, -12.5), (1.0, -13.0)]
     if kind == 'lift':
         return [(RCV_W + 1.0, TRAY_Z + 4.0), (RCV_W + 3.0, TRAY_Z + 2.5), (RCV_W + 3.5, -2.0),
-                (BOX_MOUTH[1] + 0.5, BOX_MOUTH[2] - 0.5), (BOX_MOUTH[1] - 1.0, -12.0), (0.0, -14.0), (-1.0, -16.0)]
+                (BOX_MOUTH[1] + 0.5, BOX_MOUTH[2] - 0.5), (BOX_MOUTH[1] - 1.0, -12.0), (1.5, -12.5), (1.0, -13.0)]
     # 'box': the head peeks out of the mouth
     return [(BOX_MOUTH[1] + 0.5, BOX_MOUTH[2] + 2.5), (BOX_MOUTH[1], BOX_MOUTH[2] - 1.0),
-            (BOX_MOUTH[1] - 1.0, -10.0), (BOX_MOUTH[1] - 1.5, -12.0), (0.5, -13.0), (-1.0, -15.0), (-1.0, -16.5)]
+            (BOX_MOUTH[1] - 1.0, -10.0), (BOX_MOUTH[1] - 1.5, -12.0), (1.5, -12.5), (1.0, -13.0), (1.0, -13.5)]
 
 
 def _along(pts, s):

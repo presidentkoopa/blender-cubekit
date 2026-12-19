@@ -16,6 +16,7 @@ import forge_md3                         # noqa: E402
 import md3io                             # noqa: E402
 from forge_rig import mat_rotate, mat_translate   # noqa: E402
 import machinegun as mg                  # noqa: E402
+import forge_vrcheck as vc               # noqa: E402
 
 REF = '/home/claude/rsq_brutaldoom_reloaded/src/models/bd/Machinegun'
 REF_TILT = 34.6          # the old model lies tilted 34.6 degrees nose down in its file
@@ -26,7 +27,7 @@ TO_GAME = mat_rotate((0, 1, 0), REF_TILT, (0, 0, 0)) @ mat_translate((0.0, 0.0, 
 
 VIEWS = [(0, 0, 'right side'), (180, 0, 'left side'), (0, 90, 'top'), (-35, 22, 'player view (behind, right)'),
          (145, 25, 'front left, above'), (35, -25, 'front right, below')]
-POSE_VIEW = (205, 45)    # behind-left, above: the cover, the tray, the belt and the box all show
+POSE_VIEW = (235, 40)    # behind-left, above: the cover, the tray, the belt and the box all show
 
 
 def ref_tris():
@@ -86,6 +87,29 @@ def main(tag='iter'):
         items.append((fr.render(fr.md3_tris(out, names.index(fn), skin), -35, 22, 420), 'exported MD3 frame %d %s' % (names.index(fn), fn)))
     fr.sheet(items, 3, 'exported machinegun_hud.md3 read back (game frame, as MODELDEF sees it)').save(
         os.path.join(rdir, tag + '_export_check.png'))
+    # hand-driven parts: one MD3 each, a frame per step along the range (for a PSprite layer per part)
+    ed = os.path.join(HERE, 'export', 'ramps')
+    forge_md3.export_ramp(rig, 'feed_cover', [i * 10.0 for i in range(9)], ed, 'machinegun_hud', TO_GAME,
+                          with_children=('rear_sight',))
+    forge_md3.export_ramp(rig, 'charging_handle', [i * 2.0 for i in range(7)], ed, 'machinegun_hud', TO_GAME)
+    forge_md3.export_ramp(rig, 'bolt', [i * 2.0 for i in range(7)], ed, 'machinegun_hud', TO_GAME)
+    forge_md3.export_ramp(rig, 'gl_tube', [i * mg.GL_TRAVEL / 5 for i in range(6)], ed, 'machinegun_hud', TO_GAME)
+    forge_md3.export_ramp(rig, 'trigger', [0.0, 7.0, 14.0], ed, 'machinegun_hud', TO_GAME)
+    forge_md3.export_ramp(rig, 'ammo_box', [mg.box_out_mat(i / 6) for i in range(7)], ed, 'machinegun_hud', TO_GAME)
+    pd = dict(P)
+    grabs = {'pistol_grip': 'main hand (always)', 'trigger': 'main index finger (button)',
+             'handguard': 'off hand, steadying', 'feed_cover': 'off hand: thumb under the latch at the back, lift',
+             'ammo_box': 'off hand: whole hand round the box', 'belt_tab': 'off hand: pinch the starter tab',
+             'charging_handle': 'off hand: hook and pull back', 'gl_tube': 'off hand round the tube: push forward',
+             'gl_round': 'off hand: a 40 mm round from the belt pouch', 'carry_handle': 'off hand (barrel change)'}
+    travels = {'feed_cover': ('idle', 'cover_open'), 'ammo_box': ('idle', 'box_out'),
+               'belt_tab': ('box_in', 'belt_in_tray'), 'charging_handle': ('idle', 'handle_back'),
+               'gl_tube': ('idle', 'gl_open'), 'gl_round': ('gl_round_in', 'gl_loaded')}
+    with open(os.path.join(HERE, 'VRCHECK.md'), 'w') as fh:
+        fh.write('# HUD Machinegun: VR grab check (written by make.py with forge_vrcheck.py)\n\n'
+                 'One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the part centre between '
+                 'the two poses named in make.py, and its direction in the design frame (x muzzle, y left, z up).'
+                 '\n\n' + vc.report(rig, grabs, 'pistol_grip', travels, pd) + '\n')
     with open(os.path.join(HERE, 'RIG.md'), 'w') as fh:
         fh.write('# HUD Machinegun: parts, pivots and ranges (written by make.py)\n\n'
                  'Units are game units in the design frame (x = butt to muzzle, y = left, z = up, bore at y = z = 0).\n'
