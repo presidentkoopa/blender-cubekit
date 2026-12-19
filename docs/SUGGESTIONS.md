@@ -14,12 +14,15 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
 2. **Pose blending and in-betweens made by the kit.** Today each pose is written by hand. A `rig.tween(pose_a,
    pose_b, n)` (hinges by angle, free parts by rotation + move, belt by path) would give the in-between frames the
    engine needs (it blends vertices in straight lines, so a turning cover shrinks half way). Why: smooth animations
-   with no extra work, and no shrinking covers.
+   with no extra work, and no shrinking covers. (**Built**: `forge_rig.tween`, `make.py --film`. Still to do: blend
+   a belt by its PATH rather than piece by piece, and timing per step.)
 3. **A belt / chain tool in the framework** (now inside the example). `chain(template, path, pitch)` with paths made
    of control points, links that keep their spacing, and an optional sag. Why: belts, chains, cables, slings, hoses:
-   every machine gun, chainsaw and flamethrower has one.
+   every machine gun, chainsaw and flamethrower has one. (**Built**: `forge_chain.py`; next: smooth curves through
+   the control points instead of straight runs, and pieces that bend at their joints.)
 4. **A Blender-free KVX exporter** (`forge_kvx.py`: quarter cube = one voxel, palette to 254, pivot). Why: the same
-   design could ship as a pickup voxel and a HUD model; the pickup work had to write its own.
+   design could ship as a pickup voxel and a HUD model; the pickup work had to write its own. (**Built**: any voxel
+   size, exact face bits; the Machinegun's pickup voxel comes from the same design.)
 5. **The whole reload as a script for the game.** Write the ZScript constants (part pivots, travel, ramp frame
    counts, grab points, snap distances) from the rig, so the VR reload code and the model never disagree. Why: today
    the numbers in `rsr_m203_geo.zs` are measured by hand from models.
@@ -33,8 +36,10 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
    `forge_compare.beside(model, ref)`.)
 8. **A pose-aware collision check.** For each pose, report parts that pass through each other (cell overlap after
    the transforms, at quarter-cube resolution). Why: belts going through box walls and covers through sights were
-   only found by looking.
-9. **Engine round trip as one command.** `forge_game.py show design.py --poses` builds a probe pk3 (as
+   only found by looking. (**Built**: `forge_rig.collisions`; it found 13 faults at once. Next: sweep the in-betweens
+   too, and make it faster than a minute.)
+9. **Engine round trip as one command.** (Half built: `examples/hud_machinegun/engine_probe/run_probe.sh` shows the
+   export beside the old model in QuestZDoom 17.3.) `forge_game.py show design.py --poses` builds a probe pk3 (as
    `engine_probe/`), runs the headless QuestZDoom rig, and returns a contact sheet. Why: the engine showed what
    pictures cannot (frame blending, real lighting, scale in the world).
 10. **Raised and stamped lines that do not stack** (`raised(..., once=True)` / `raise_cells(cells, side, col)`), and
@@ -99,6 +104,15 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
   quads drawn as rectangles would make a 20-picture sheet take a couple of seconds.
 - **Docs for the HUD route in the add-on**: a button that loads a design's poses into Blender's timeline, so a
   pose can be tweaked by hand and written back to the design file as numbers.
+
+## Found on this branch, for the next one
+
+- **Hands through the series' HUD chain.** Drawing `fbx_hv_Machinegun_R.md3` with MODELDEF.rsq's numbers through
+  `gunplace.to_local_ao` did not land it on the grip, even on the old gun: the hand's own layer placement (hook) has
+  a step more. Worth solving once, in CubeKit, so every HUD model can be checked with its real hand.
+- **Edge snapping moves surfaces.** A box from -2.75 with half-cube edges fills to -3.0. A `Model.extent(part)` that
+  reports a part's real cell bounds would stop parts being placed from the design numbers alone.
+- **MD3 frame blending is linear.** Any rotation over ~20 degrees needs in-between frames or NoInterpolation.
 
 ## Found and fixed on this branch
 

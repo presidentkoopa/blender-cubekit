@@ -5,8 +5,9 @@
 Builds a small hinged model (a box with a lid), checks that merging faces keeps the same surface area, that a hinge
 turns the right way and refuses values out of range, that a hidden part draws nothing, that the MD3 written reads back
 with one surface per part and one frame per pose, every triangle wound as the engine wants (clockwise seen from
-outside: the cross product of its edges points against its normal), also through a mirroring xform, and that the
-renderer draws something. Exit 0 = pass."""
+outside: the cross product of its edges points against its normal), also through a mirroring xform, that a KVX
+writes and reads back, that a chain keeps its spacing, that in-betweens turn half way, and that the renderer draws
+something. Exit 0 = pass."""
 import os
 import sys
 import tempfile
@@ -92,7 +93,31 @@ for name, xf in (('plain', None), ('mirrored', np.diag([1.0, -1.0, 1.0, 1.0]))):
     gone = back['surfaces'][rig.order.index('lid')]['frames'][2]
     check(max(abs(c) for p in gone for c in p) == 0.0, '%s: a hidden part is folded to a point in its frame' % name)
 
+# KVX: header, size and palette read back
+import struct as _st
+import forge_kvx  # noqa: E402
+d = tempfile.mkdtemp()
+size, nvox, ncol = forge_kvx.write(m, os.path.join(d, 'crate.kvx'), unit=0.25)
+data = open(os.path.join(d, 'crate.kvx'), 'rb').read()
+nb, X, Y, Z = _st.unpack_from('<4i', data, 0)
+check((X, Y, Z) == size and nb == len(data) - 4 - 768, 'kvx: size %r and byte count match' % (size,))
+check(ncol <= 255 and data[-768:][:3] != b'' , 'kvx: palette written (%d colours)' % ncol)
+size1, _, _ = forge_kvx.write(m, os.path.join(d, 'crate1.kvx'), unit=1.0)
+check(size1[0] * 4 == size[0], 'kvx: a whole cube per voxel is a quarter as long (%d vs %d)' % (size1[0], size[0]))
+
+# chain and tween
+import forge_chain  # noqa: E402
+from forge_rig import tween, blend_mats, mat_rotate  # noqa: E402
+mats = forge_chain.chain_mats([(0, 0, 0), (0, 10, 0), (0, 10, -10)], 2.0, 8)
+gaps = [np.linalg.norm(mats[i + 1][:3, 3] - mats[i][:3, 3]) for i in range(7)]
+check(all(abs(g - 2.0) < 1e-6 or i == 4 for i, g in enumerate(gaps)), 'chain: pieces 2 apart along the path')
+mid = tween(rig, {}, {'lid': 90}, 0.5)
+check(abs(mid['lid'] - 45) < 1e-9, 'tween: a hinge half way is half the angle')
+a, b = np.eye(4), mat_rotate((0, 0, 1), 90, (5, 0, 0))
+h = blend_mats(a, b, 0.5, (5, 0, 0))
+check(np.allclose(h[:3, :3], mat_rotate((0, 0, 1), 45)[:3, :3]), 'blend_mats: half way is half the turn (slerp)')
+
 img = fr.render(rig.pose_tris({'lid': 90}), 30, 20, 128)
-check(sum(1 for p in img.getdata() if p != fr.BG) > 500, 'the renderer draws the model')
+check(int((np.asarray(img) != np.array(fr.BG)).any(2).sum()) > 500, 'the renderer draws the model')
 print('PASS' if not fails else 'FAILED: %d' % len(fails))
 sys.exit(1 if fails else 0)

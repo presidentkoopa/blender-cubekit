@@ -16,6 +16,9 @@ design.py (forge.Model, named parts)          the shape, as for any Forge gun
    -> forge_md3     -> MD3 + palette PNG      one surface per part, one frame per pose
                     -> parts/*.md3            one file per part (same frames)
                     -> ramps/*_ramp.md3       one file per HAND-DRIVEN part, a frame per step of its range
+   -> forge_rig.collisions -> COLLISIONS.md   parts through parts, every pose
+   -> forge_rig.tween -> film (GIF + MD3)     the whole reload with in-betweens
+   -> forge_kvx     -> pickup .kvx            the same design as a world voxel
    -> engine probe (optional)                 the MD3 on an actor in QuestZDoom 17.3, frames dumped
 ```
 
@@ -32,6 +35,10 @@ through `forge_bl.py` when you want to hand-edit).
 | `md3io.py` | Reads and writes MD3 (surfaces, frames, packed normals). |
 | `forge_md3.py` | `export(rig, poses, dir, name, xform)`: the MD3s and the palette skin. `export_ramp(rig, part, values, ...)`: one MD3 for one hand-driven part, a frame per value. `xform` moves the model into the game's frame (for the Machinegun: the old file's 34.6 degree tilt and its mirrored y, so the old MODELDEF offsets and hand fit apply unchanged). |
 | `forge_vrcheck.py` | `report(rig, grabs, grip, travels, poses)`: each grab target's size, its middle side (should be 2 or more units, about 2 cm), its distance from the main grip and its travel. |
+| `forge_chain.py` | Strings of identical pieces along a path: `chain_mats(path, pitch, count, across)` gives a 4x4 per piece (a belt's rounds, a chain's links), `plane_path`, `sag` (a hanging curve), `chain_pose` (the rig value for a piece on a new path). |
+| `forge_rig.tween(rig, a, b, t)` | In-betweens: hinges and slides by their value, free parts turned part way (slerp) about their own pivot, so a swinging part swings. `blend_mats` underneath. |
+| `forge_rig.collisions(rig, pose, solids, ignore)` | Parts that pass through other parts in a pose (face samples pushed inward, tested against the other part's cells); `where=True` gives the spots. Found 13 real faults on the Machinegun in one run. |
+| `forge_kvx.py` | A forge.Model to a KVX voxel with no Blender, any voxel size (`unit=0.25`: a quarter cube per voxel; `unit=1.0`: a whole cube, colour by majority), exact slab face bits, pivot `bottom` / `centre`. The same design gives the HUD model and the world pickup. |
 | `tests/run_hud.py` | Checks all of the above on a small hinged box, no Blender. |
 
 ## How to build one
@@ -51,10 +58,14 @@ through `forge_bl.py` when you want to hand-edit).
 5. **Joints.** Pivot on the real hinge line; the range in the joint, so a pose out of range fails loudly. Angles are
    right-hand rule about the axis: with axis (0, 1, 0) a positive angle lifts whatever is BEHIND the pivot (-x).
 6. **Poses.** A list of `(name, {part: value or 4x4, '_hide': [...]})`. Name them by the reload step. Free parts
-   (a box) get a function of one number (0 seated ... 1 away) so the same move gives poses and ramps.
-7. **Look, every pass.** Six views, the pose sheet (camera chosen so every moving part shows: for a belt on the
+   (a box) get a function of one number (0 seated ... 1 away) so the same move gives poses and ramps. Give free parts
+   a pivot at their centre (`rig.free(part, pivot=...)`) so in-betweens turn them about it.
+7. **Check every pose for parts through parts** (`forge_rig.collisions`, `make.py --check`). Numbers in a design are
+   not the cells you get: a box from -2.75 with half-cube edges reaches -3.0, and a part placed at -2.75 next to it
+   collides the moment it moves. Only the check shows that.
+8. **Look, every pass.** Six views, the pose sheet (camera chosen so every moving part shows: for a belt on the
    left, behind-left and above), the beside sheet, a large hero picture. Write down the worst thing; fix it next.
-8. **Export** in the old model's frame (`xform`), read it back and draw it (`_export_check.png`), and if you can, put
+9. **Export** in the old model's frame (`xform`), read it back and draw it (`_export_check.png`), and if you can, put
    it on an actor in the engine.
 
 ## What the game does with it (QuestZDoom 17.3 / GZDoom MODELDEF)
@@ -80,4 +91,6 @@ through `forge_bl.py` when you want to hand-edit).
 - Old GZDoom builds allowed 4 models per frame (`MAX_MODELS_PER_FRAME`); 37 part files in separate model slots of one
   frame would need a newer engine. One file with surfaces, or layers, avoids that.
 - No hands yet: the poses are the gun alone. The hand-fitting tools (`vr-hand-fitting`, BD22 VR's `tools/handfit`)
-  can fit hands to any pose, since every pose is a frame in the same space as the old model.
+  can fit hands to any pose, since every pose is a frame in the same space as the old model. A first try at drawing
+  the fitted hand (`fbx_hv_Machinegun_R.md3`) through BD22 VR's HUD chain (`gunplace.to_local_ao`) put it over the
+  receiver's rear on the old gun too: the hand's layer placement needs one more step that was not found in time.
