@@ -302,6 +302,21 @@ def tab_model():
     return m
 
 
+def spent_model():
+    """A spent case (no bullet) and a spent link, for the fire pose."""
+    c = forge.Model('case')
+    c.part = 'spent_case'
+    c.cyl(0.0, 4.75, 0.0, 0.0, ROUND_R, BRASS, size=0.25, edge=0.25)
+    c.cyl(4.5, 4.75, 0.0, 0.0, ROUND_R * 0.6, (60, 44, 20), size=0.25, edge=0.25)
+    k = forge.Model('link')
+    k.part = 'spent_link'
+    for xa in (1.0, 3.5):
+        k.box(xa, xa + 0.75, -ROUND_R - 0.25, ROUND_R + 0.25, -ROUND_R - 0.25, ROUND_R + 0.25, LINK, size=0.25)
+        k.box(xa, xa + 0.75, -ROUND_R, ROUND_R, -ROUND_R, ROUND_R, None, size=0.25, carve=True)
+    k.box(1.75, 3.5, -0.25, 0.25, ROUND_R, ROUND_R + 0.25, LINK, size=0.25)
+    return c, k
+
+
 def grenade_model():
     """A 40 mm round, base at x = 0, along x."""
     m = forge.Model('grenade')
@@ -333,9 +348,10 @@ def _path_points(kind):
     return [(BOX_MOUTH[1] + 0.75, BOX_MOUTH[2] + 2.5)] + _FOLDS
 
 
-def belt_mats(kind, box_m=None, x0=ROUND_X0):
-    """A 4x4 per piece (the tab, then the rounds, head first) on the belt path (forge_chain)."""
-    mats = fc.chain_mats(fc.plane_path(_path_points(kind), x0), LINK_PITCH, BELT_LINKS + 1)
+def belt_mats(kind, box_m=None, x0=ROUND_X0, advance=0.0):
+    """A 4x4 per piece (the tab, then the rounds, head first) on the belt path (forge_chain). advance: how far the belt
+    has moved into the gun (one LINK_PITCH per shot)."""
+    mats = fc.chain_mats(fc.plane_path(_path_points(kind), x0), LINK_PITCH, BELT_LINKS + 1, start=-advance)
     if box_m is not None:
         mats = [box_m @ m for m in mats]
     return mats
@@ -363,6 +379,16 @@ def machinegun_rig():
     rig.templates = {'belt_tab': (tab, rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))}
     for i in range(BELT_LINKS):
         rig.templates['belt_%02d' % i] = (rnd, rest[i + 1])
+    case, link = spent_model()
+    rig.add_faces('spent_case', [(p, d, c) for _, p, d, c in case.faces()],
+                  mat_translate((ROUND_X0, -4.75, -8.5)) @ mat_rotate((0, 0, 1), -35) @ mat_rotate((0, 1, 0), -25))
+    rig.free('spent_case', note='a fired case, falling out under the right side (fire pose only)', pivot=(ROUND_X0 + 2, -4.75, -8.5))
+    rig.add_faces('spent_link', [(p, d, c) for _, p, d, c in link.faces()],
+                  mat_translate((ROUND_X0, -RCV_W - 2.0, TRAY_Z + 1.0)) @ mat_rotate((1, 0, 0), 30))
+    rig.free('spent_link', note='an empty link, out of the right chute (fire pose only)',
+             pivot=(ROUND_X0 + 3, -RCV_W - 2.0, TRAY_Z + 1.0))
+    rig.templates['spent_case'] = (case, mat_translate((ROUND_X0, -4.75, -8.5)) @ mat_rotate((0, 0, 1), -35) @ mat_rotate((0, 1, 0), -25))
+    rig.templates['spent_link'] = (link, mat_translate((ROUND_X0, -RCV_W - 2.0, TRAY_Z + 1.0)) @ mat_rotate((1, 0, 0), 30))
     g = grenade_model()
     rig.templates['gl_round'] = (g, mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
     rig.add_faces('gl_round', [(p, d, c) for _, p, d, c in g.faces()], mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
@@ -405,8 +431,8 @@ def box_out_mat(t):
     return drop @ tilt
 
 
-def _belt_pose(pose, kind, box_m=None):
-    mats = belt_mats(kind, box_m)
+def _belt_pose(pose, kind, box_m=None, advance=0.0):
+    mats = belt_mats(kind, box_m, advance=advance)
     rest = belt_mats('fed')
     pose['belt_tab'] = mats[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)) @ np.linalg.inv(
         rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))
@@ -418,9 +444,13 @@ def _belt_pose(pose, kind, box_m=None):
 def poses():
     """The reload, step by step, plus firing frames. Each pose: (name, {part: value or 4x4, '_hide': [...]})."""
     P = []
-    hide_gl = ['gl_round', 'belt_tab']      # the tab is only out while a fresh belt goes in
+    hide_gl = ['gl_round', 'belt_tab', 'spent_case', 'spent_link']   # the tab is only out while a fresh belt goes in
     P.append(('idle', {'_hide': hide_gl}))
-    P.append(('fire', {'trigger': 10, 'bolt': 0, '_hide': hide_gl}))
+    # a shot: trigger back, the head round stripped into the gun (hidden), the belt one link along, a case out of
+    # the bottom port and a link out of the right chute
+    p = _belt_pose({'trigger': 10, 'bolt': 0}, 'fed', None, advance=LINK_PITCH)
+    p['_hide'] = ['gl_round', 'belt_tab', 'belt_00']
+    P.append(('fire', p))
     P.append(('cover_open', {'feed_cover': 78, '_hide': hide_gl}))
     p = _belt_pose({'feed_cover': 78}, 'box', box_out_mat(1.0))
     p['ammo_box'] = box_out_mat(1.0)
@@ -449,6 +479,11 @@ def poses():
     for name, p in P:                   # the leaf sight lies folded out of the way except while the launcher is used
         if not name.startswith('gl_'):
             p.setdefault('gl_sight', -90)
+        if name != 'fire':
+            h = p.setdefault('_hide', [])
+            for x in ('spent_case', 'spent_link'):
+                if x not in h:
+                    h.append(x)
     return P
 
 
@@ -475,7 +510,7 @@ def solids(rig):
 # parts built to sit inside or against each other (not a fault when they touch)
 NESTED = [('ammo_box', 'belt_%02d' % i) for i in range(BELT_LINKS)] + \
          [('belt_%02d' % i, 'belt_%02d' % (i + 1)) for i in range(BELT_LINKS - 1)] + \
-         [('belt_tab', 'belt_00'), ('gl_round', 'gl_tube'), ('gl_round', 'gl_mount')]
+         [('belt_tab', 'belt_00'), ('gl_round', 'gl_tube'), ('gl_round', 'gl_mount'), ('spent_link', 'receiver')]
 
 
 # the reload as a film: (pose, frames to get there from the one before)

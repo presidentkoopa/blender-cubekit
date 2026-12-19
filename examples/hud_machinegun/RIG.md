@@ -43,4 +43,6 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | belt_13 | free | (43, 2.328, -14.178) |  |  |  | round + link 13 from the head; placed along the belt path per pose |
 | belt_14 | free | (43, 1.75, -13.083) |  |  |  | round + link 14 from the head; placed along the belt path per pose |
 | belt_15 | free | (43, 1.75, -11.333) |  |  |  | round + link 15 from the head; placed along the belt path per pose |
+| spent_case | free | (41.5, -4.75, -8.5) |  |  |  | a fired case, falling out under the right side (fire pose only) |
+| spent_link | free | (42.5, -4.75, 3) |  |  |  | an empty link, out of the right chute (fire pose only) |
 | gl_round | free | (66.5, 0, -8.75) |  |  |  | a 40 mm round: hidden until the hand brings one; loaded = inside the tube |

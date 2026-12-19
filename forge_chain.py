@@ -14,14 +14,19 @@ import numpy as np
 from forge_rig import frame_from
 
 
-def resample(path, pitch, count):
-    """Points and unit directions every `pitch` along a 3D polyline (beyond its end: the last point, so extra pieces
-    pile up out of sight, e.g. inside a box)."""
+def resample(path, pitch, count, start=0.0):
+    """Points and unit directions every `pitch` along a 3D polyline, the first at arc length `start` (beyond its end:
+    the last point, so extra pieces pile up out of sight, e.g. inside a box). A negative start puts the first pieces
+    before the path's head, along its first direction (a belt advanced into the gun)."""
     P = [np.asarray(p, float) for p in path]
     seg = [np.linalg.norm(P[i + 1] - P[i]) for i in range(len(P) - 1)]
     out = []
     for k in range(count):
-        s = k * pitch
+        s = start + k * pitch
+        if s < 0:
+            t = (P[1] - P[0]) / (seg[0] or 1.0)
+            out.append((P[0] + t * s, t))
+            continue
         for i, L in enumerate(seg):
             if s <= L or i == len(seg) - 1:
                 t = (P[i + 1] - P[i]) / (L or 1.0)
@@ -31,11 +36,12 @@ def resample(path, pitch, count):
     return out
 
 
-def chain_mats(path, pitch, count, across=(1.0, 0.0, 0.0), offset=(0.0, 0.0, 0.0)):
+def chain_mats(path, pitch, count, across=(1.0, 0.0, 0.0), offset=(0.0, 0.0, 0.0), start=0.0):
     """A 4x4 per piece placing its template on the path (head first). offset is added to every path point (e.g. the
-    x where the rounds start)."""
+    x where the rounds start). start: arc length of the first piece (advance a belt by one link: start=-pitch...
+    or +pitch to pull it back)."""
     off = np.asarray(offset, float)
-    return [frame_from(p + off, across, t) for p, t in resample(path, pitch, count)]
+    return [frame_from(p + off, across, t) for p, t in resample(path, pitch, count, start)]
 
 
 def plane_path(points_yz, x=0.0):
