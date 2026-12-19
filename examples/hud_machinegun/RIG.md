@@ -8,7 +8,7 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | receiver | fixed |  |  |  |  | the root: everything hangs off it |
 | stock | fixed |  |  |  | receiver |  |
 | pistol_grip | fixed |  |  |  | receiver | the main hand |
-| ammo_box | free | (45, 2, -5) |  |  |  | detachable: unhooks at its front latch, drops down and out |
+| ammo_box | free | (43, 2, -10.25) |  |  |  | detachable: unhooks at its front latch, drops down and out |
 | gl_tube | slide |  | (1, 0, 0) | 0 to 11 units | gl_mount | slides forward to open the breech (M203) |
 | bolt | slide |  | (-1, 0, 0) | 0 to 12 units | receiver | open bolt: held back when cocked |
 | feed_tray | fixed |  |  |  | receiver | under the cover; the belt lies on it |
@@ -24,21 +24,21 @@ Hinge angles: right-hand rule about the axis. Poses (MD3 frames, in order): 0 id
 | front_sight | fixed |  |  |  | barrel |  |
 | carry_handle | hinge | (58.75, 0, 4) | (0, 1, 0) | -95 to 0 deg | barrel | folds down along the barrel; the barrel-change grab point |
 | gl_trigger | hinge | (54.25, 0, -9.5) | (0, 1, 0) | 0 to 14 deg | gl_mount |  |
-| belt_tab | free | (0, 0, 0) |  |  |  | the starter tab: what the hand pinches to lift the belt into the tray |
-| belt_00 | free | (0, 0, 0) |  |  |  | round + link 0 from the head; placed along the belt path per pose |
-| belt_01 | free | (0, 0, 0) |  |  |  | round + link 1 from the head; placed along the belt path per pose |
-| belt_02 | free | (0, 0, 0) |  |  |  | round + link 2 from the head; placed along the belt path per pose |
-| belt_03 | free | (0, 0, 0) |  |  |  | round + link 3 from the head; placed along the belt path per pose |
-| belt_04 | free | (0, 0, 0) |  |  |  | round + link 4 from the head; placed along the belt path per pose |
-| belt_05 | free | (0, 0, 0) |  |  |  | round + link 5 from the head; placed along the belt path per pose |
-| belt_06 | free | (0, 0, 0) |  |  |  | round + link 6 from the head; placed along the belt path per pose |
-| belt_07 | free | (0, 0, 0) |  |  |  | round + link 7 from the head; placed along the belt path per pose |
-| belt_08 | free | (0, 0, 0) |  |  |  | round + link 8 from the head; placed along the belt path per pose |
-| belt_09 | free | (0, 0, 0) |  |  |  | round + link 9 from the head; placed along the belt path per pose |
-| belt_10 | free | (0, 0, 0) |  |  |  | round + link 10 from the head; placed along the belt path per pose |
-| belt_11 | free | (0, 0, 0) |  |  |  | round + link 11 from the head; placed along the belt path per pose |
-| belt_12 | free | (0, 0, 0) |  |  |  | round + link 12 from the head; placed along the belt path per pose |
-| belt_13 | free | (0, 0, 0) |  |  |  | round + link 13 from the head; placed along the belt path per pose |
-| belt_14 | free | (0, 0, 0) |  |  |  | round + link 14 from the head; placed along the belt path per pose |
-| belt_15 | free | (0, 0, 0) |  |  |  | round + link 15 from the head; placed along the belt path per pose |
-| gl_round | free | (0, 0, 0) |  |  |  | a 40 mm round: hidden until the hand brings one; loaded = inside the tube |
+| belt_tab | free | (42.5, -2.375, 3) |  |  |  | the starter tab: what the hand pinches to lift the belt into the tray |
+| belt_00 | free | (43, 0.25, 3) |  |  |  | round + link 0 from the head; placed along the belt path per pose |
+| belt_01 | free | (43, 2, 3) |  |  |  | round + link 1 from the head; placed along the belt path per pose |
+| belt_02 | free | (43, 3.75, 3) |  |  |  | round + link 2 from the head; placed along the belt path per pose |
+| belt_03 | free | (43, 4.645, 1.814) |  |  |  | round + link 3 from the head; placed along the belt path per pose |
+| belt_04 | free | (43, 4.75, 0.081) |  |  |  | round + link 4 from the head; placed along the belt path per pose |
+| belt_05 | free | (43, 4.75, -1.669) |  |  |  | round + link 5 from the head; placed along the belt path per pose |
+| belt_06 | free | (43, 4.75, -3.419) |  |  |  | round + link 6 from the head; placed along the belt path per pose |
+| belt_07 | free | (43, 4.227, -5.045) |  |  |  | round + link 7 from the head; placed along the belt path per pose |
+| belt_08 | free | (43, 3.75, -6.683) |  |  |  | round + link 8 from the head; placed along the belt path per pose |
+| belt_09 | free | (43, 3.75, -8.433) |  |  |  | round + link 9 from the head; placed along the belt path per pose |
+| belt_10 | free | (43, 3.75, -10.183) |  |  |  | round + link 10 from the head; placed along the belt path per pose |
+| belt_11 | free | (43, 3.75, -11.933) |  |  |  | round + link 11 from the head; placed along the belt path per pose |
+| belt_12 | free | (43, 3.75, -13.683) |  |  |  | round + link 12 from the head; placed along the belt path per pose |
+| belt_13 | free | (43, 2.328, -14.178) |  |  |  | round + link 13 from the head; placed along the belt path per pose |
+| belt_14 | free | (43, 1.75, -13.083) |  |  |  | round + link 14 from the head; placed along the belt path per pose |
+| belt_15 | free | (43, 1.75, -11.333) |  |  |  | round + link 15 from the head; placed along the belt path per pose |
+| gl_round | free | (66.5, 0, -8.75) |  |  |  | a 40 mm round: hidden until the hand brings one; loaded = inside the tube |

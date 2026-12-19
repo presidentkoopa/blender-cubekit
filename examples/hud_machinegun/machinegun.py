@@ -314,11 +314,15 @@ def machinegun_rig():
     rest = belt_mats('fed')
     # the tab sits one pitch ahead of the head round: the tab template is built along x, flat in x-y
     rig.add_faces('belt_tab', tfaces, rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))
-    rig.free('belt_tab', note='the starter tab: what the hand pinches to lift the belt into the tray')
+    c = rest[0] @ np.array([3.0, -LINK_PITCH * 0.5, 0, 1.0])
+    rig.free('belt_tab', note='the starter tab: what the hand pinches to lift the belt into the tray',
+             pivot=tuple(np.round(c[:3], 3)))
     for i in range(BELT_LINKS):
         name = 'belt_%02d' % i
         rig.add_faces(name, rfaces, rest[i + 1])
-        rig.free(name, note='round + link %d from the head; placed along the belt path per pose' % i)
+        c = rest[i + 1] @ np.array([ROUND_LEN / 2, 0, 0, 1.0])
+        rig.free(name, note='round + link %d from the head; placed along the belt path per pose' % i,
+                 pivot=tuple(np.round(c[:3], 3)))
     rig.model = m
     rig.templates = {'belt_tab': (tab, rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))}
     for i in range(BELT_LINKS):
@@ -326,7 +330,8 @@ def machinegun_rig():
     g = grenade_model()
     rig.templates['gl_round'] = (g, mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
     rig.add_faces('gl_round', [(p, d, c) for _, p, d, c in g.faces()], mat_translate((GL_TUBE[0] + 0.5, 0, GL_ZC)))
-    rig.free('gl_round', note='a 40 mm round: hidden until the hand brings one; loaded = inside the tube')
+    rig.free('gl_round', note='a 40 mm round: hidden until the hand brings one; loaded = inside the tube',
+             pivot=(GL_TUBE[0] + 4.5, 0, GL_ZC))
 
     rig.fixed('receiver', note='the root: everything hangs off it')
     rig.fixed('feed_tray', 'receiver', 'under the cover; the belt lies on it')
@@ -344,7 +349,8 @@ def machinegun_rig():
     rig.fixed('front_sight', 'barrel')
     rig.hinge('carry_handle', (58.75, 0, 4.0), (0, 1, 0), (-95, 0), 'barrel',
               'folds down along the barrel; the barrel-change grab point')
-    rig.free('ammo_box', note='detachable: unhooks at its front latch, drops down and out', pivot=(45, 2, -5))
+    rig.free('ammo_box', note='detachable: unhooks at its front latch, drops down and out',
+             pivot=((BOX[0] + BOX[1]) / 2, (BOX[2] + BOX[3]) / 2, (BOX[4] + BOX[5]) / 2))
     rig.fixed('gl_mount', 'handguard', 'launcher breech block, rail mount')
     rig.fixed('gl_guard', 'gl_mount')
     rig.hinge('gl_trigger', (54.25, 0, -9.5), (0, 1, 0), (0, 14), 'gl_mount')
@@ -428,3 +434,9 @@ def solids(rig):
 NESTED = [('ammo_box', 'belt_%02d' % i) for i in range(BELT_LINKS)] + \
          [('belt_%02d' % i, 'belt_%02d' % (i + 1)) for i in range(BELT_LINKS - 1)] + \
          [('belt_tab', 'belt_00'), ('gl_round', 'gl_tube'), ('gl_round', 'gl_mount')]
+
+
+# the reload as a film: (pose, frames to get there from the one before)
+TIMELINE = [('idle', 3), ('cover_open', 6), ('box_out', 7), ('box_coming_in', 6), ('box_in', 4), ('belt_lifted', 6),
+            ('belt_in_tray', 6), ('cover_closed', 6), ('handle_back', 4), ('handle_home', 4), ('gl_open', 5),
+            ('gl_round_in', 5), ('gl_loaded', 4), ('gl_closed', 5), ('idle', 3)]

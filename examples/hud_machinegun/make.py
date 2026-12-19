@@ -138,7 +138,41 @@ def finish(rig, P, tag, t0):
     print('%s: %d parts, %d faces, %d poses, %.1fs' % (tag, len(rig.order), faces, len(P), time.time() - t0))
 
 
+def film(rig, P, tag, size=360):
+    """The whole reload with in-betweens (forge_rig.tween) as an animated GIF: belt steps seen from behind-left
+    above, launcher steps from the right. Also the frames as one MD3 (export/anim/), for an engine test."""
+    import forge_rig
+    pd = dict(P)
+    frames = []
+    prev = None
+    for name, n in mg.TIMELINE:
+        cur = pd[name]
+        if prev is None:
+            frames += [(name, cur)] * n
+        else:
+            frames += [(name, forge_rig.tween(rig, prev, cur, (k + 1) / n)) for k in range(n)]
+        prev = cur
+    belt = [f for f in frames if not f[0].startswith('gl_')]
+    gl = [f for f in frames if f[0].startswith('gl_')]
+    sets_b = [rig.pose_tris(p) for _, p in belt]
+    sets_g = [rig.pose_tris(p) for _, p in gl]
+    fb = fr.frame_bounds([[t for t in s if t[4].startswith(('feed_', 'belt', 'ammo_box', 'charging'))]
+                          for s in sets_b], *POSE_VIEW, pad=0.12)
+    glv = (-25, 12)
+    fg = fr.frame_bounds([[t for t in s if t[4].startswith('gl_')] for s in sets_g], *glv, pad=0.1)
+    imgs = [fr.label(fr.render(s, POSE_VIEW[0], POSE_VIEW[1], size, bounds=fb), n) for s, (n, _) in zip(sets_b, belt)]
+    imgs += [fr.label(fr.render(s, glv[0], glv[1], size, bounds=fg), n) for s, (n, _) in zip(sets_g, gl)]
+    imgs = [im.convert('P', palette=Image.ADAPTIVE, colors=128) for im in imgs]
+    imgs[0].save(os.path.join(HERE, 'renders', tag + '_reload.gif'), save_all=True, append_images=imgs[1:],
+                 duration=110, loop=0, optimize=True)
+    forge_md3.export(rig, frames, os.path.join(HERE, 'export', 'anim'), 'machinegun_hud_reload', xform=TO_GAME,
+                     per_part=False)
+    print('film: %d frames' % len(frames))
+
+
 CHECK = '--check' in sys.argv          # the collision check (about a minute): at milestones
 
 if __name__ == '__main__':
     main(*([a for a in sys.argv[1:] if not a.startswith('--')][:1] or ['iter']))
+    if '--film' in sys.argv:
+        film(mg.machinegun_rig(), mg.poses(), ([a for a in sys.argv[1:] if not a.startswith('--')][:1] or ['iter'])[0])
