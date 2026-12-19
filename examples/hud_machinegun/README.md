@@ -6,13 +6,13 @@ where every part a reload or a hand touches is its own piece with its own pivot,
 Built for presidentkoopa's BD22 VR Reloaded as an experiment in a more natural VR reload. Game models normally live
 outside this repo; this one stays here as the example.
 
-![hero](renders/i27_hero.png)
+![hero](renders/i40_hero.png)
 
-The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](renders/i29_reload.gif)
+The reload, tweened (forge_rig.tween, the belt blended by its path): ![reload](renders/i40_reload.gif)
 
-Where the hands go: ![hands](renders/i32_hands.png)
+Where the hands go: ![hands](renders/i40_hands.png)
 
-Every part its own piece: ![exploded](renders/i34_exploded.png)
+Every part its own piece: ![exploded](renders/i40_exploded.png)
 
 ## Run it
 
@@ -59,14 +59,14 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i23_pickup_kvx.png` | The same design as a pickup voxel. |
 | `renders/i25_fire.png` | A shot: the belt one link along, link and case out. |
 | `renders/i26_front.png` | The front end beside the old one. |
-| `renders/i27_*`, `i28_engine_layers_qzdoom17.3.png` | Views, poses, launcher, hero, export check; five layers of one MD3 at five frames in the engine. |
-| `renders/i29_reload.gif` | The reload, tweened, the belt blended by its path. |
+| `renders/i27_beside.png`, `i27_engine_beside_qzdoom17.3.png`, `i28_engine_layers_qzdoom17.3.png` | Mid-way: beside the old model; old and new in the engine; five layers of one MD3 at five frames in the engine. |
 | `renders/i30_poses.png` | All 17 poses, collision-free. |
 | `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
 | `renders/i32_hands.png` | Where the hands go, step by step. |
 | `renders/i34_exploded.png` | Exploded: every part its own piece. |
 | `renders/i36_belt.png` | The belt with link tongues: one belt, not loose rounds. |
 | `renders/i39_pickup_flat.png` | Pickup voxels: the pack's, ours, ours pressed flat like the pack's. |
+| **`renders/i40_*`** | **Final**: views, poses (17), launcher, hero, beside the old model, export check, the reload GIF (belt blended by its path), hands, exploded, and in QuestZDoom 17.3: beside the old model, and five layers at five frames. |
 
 ## The parts (see RIG.md for numbers)
 
