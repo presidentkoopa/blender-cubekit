@@ -96,7 +96,18 @@ def main(tag='iter'):
     forge_md3.export_ramp(rig, 'gl_tube', [i * mg.GL_TRAVEL / 5 for i in range(6)], ed, 'machinegun_hud', TO_GAME)
     forge_md3.export_ramp(rig, 'trigger', [0.0, 5.0, 10.0], ed, 'machinegun_hud', TO_GAME)
     forge_md3.export_ramp(rig, 'ammo_box', [mg.box_out_mat(i / 6) for i in range(7)], ed, 'machinegun_hud', TO_GAME)
+    # the belt as one sub-assembly, a frame per step of the lift: fresh box -> lifted -> in the tray (tweened)
+    import forge_rig
     pd = dict(P)
+    belt = ['belt_tab'] + ['belt_%02d' % i for i in range(mg.BELT_LINKS)]
+    steps = [('lift%d' % k, forge_rig.tween(rig, pd['box_in'], pd['belt_lifted'], k / 4)) for k in range(4)] + \
+            [('lay%d' % k, forge_rig.tween(rig, pd['belt_lifted'], pd['belt_in_tray'], k / 4)) for k in range(5)]
+    for _, p in steps:
+        p['_hide'] = [h for h in p.get('_hide', []) if h != 'belt_tab']
+    forge_md3.export(rig, steps, ed, 'machinegun_hud_belt_ramp', TO_GAME, per_part=False, only=belt)
+    # one design, two models: the world pickup as a voxel (one whole cube = one voxel), forge_kvx
+    import forge_kvx
+    forge_kvx.write(mg.build(), os.path.join(HERE, 'export', 'machinegun_pickup.kvx'), unit=1.0)
     grabs = {'pistol_grip': 'main hand (always)', 'trigger': 'main index finger (button)',
              'handguard': 'off hand, steadying', 'feed_cover': 'off hand: thumb under the latch at the back, lift',
              'ammo_box': 'off hand: whole hand round the box', 'belt_tab': 'off hand: pinch the starter tab',

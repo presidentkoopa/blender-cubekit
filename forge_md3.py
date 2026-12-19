@@ -66,15 +66,16 @@ def _surface(rig, part, poses, uvmap, xform, skin):
     return {'name': part, 'shader': skin, 'tris': tris, 'uv': uvs, 'frames': frames, 'normals': normals}
 
 
-def export(rig, poses, out_dir, name, xform=None, per_part=True):
-    """poses: [(pose name, pose dict)]. Writes <name>.md3, <name>.png, parts/<name>_<part>.md3. -> file list."""
+def export(rig, poses, out_dir, name, xform=None, per_part=True, only=None):
+    """poses: [(pose name, pose dict)]. Writes <name>.md3, <name>.png, parts/<name>_<part>.md3. -> file list.
+    only: a list of parts to write (a sub-assembly: the belt and its tab, the box with the belt in it)."""
     os.makedirs(out_dir, exist_ok=True)
     img, uvmap = palette(rig)
     skin = name + '.png'
     img.save(os.path.join(out_dir, skin))
     pdicts = [p for _, p in poses]
     fnames = [n[:15] for n, _ in poses]
-    surfs = [_surface(rig, part, pdicts, uvmap, xform, skin) for part in rig.order]
+    surfs = [_surface(rig, part, pdicts, uvmap, xform, skin) for part in rig.order if only is None or part in only]
     files = [os.path.join(out_dir, skin)]
     path = os.path.join(out_dir, name + '.md3')
     md3io.write_md3(path, name, surfs, fnames)
