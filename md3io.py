@@ -63,7 +63,7 @@ def pack_normal(n):
     l = math.sqrt(x * x + y * y + z * z) or 1.0
     x, y, z = x / l, y / l, z / l
     if abs(x) < 1e-6 and abs(y) < 1e-6:
-        return 0 if z > 0 else 128
+        return 0 if z > 0 else 128 << 8           # straight down: lat 128 (high byte), not lng
     lat = int(round(math.acos(max(-1.0, min(1.0, z))) * 255 / (2 * math.pi))) & 255
     lng = int(round(math.atan2(y, x) * 255 / (2 * math.pi))) & 255
     return (lat << 8) | lng
@@ -80,7 +80,7 @@ def pack_normals(n):
     out = (lat << 8) | lng
     pole = (np.abs(n[:, 0]) < 1e-6) & (np.abs(n[:, 1]) < 1e-6)
     out[pole & (n[:, 2] > 0)] = 0
-    out[pole & (n[:, 2] <= 0)] = 128
+    out[pole & (n[:, 2] <= 0)] = 128 << 8
     return out.astype(np.uint16)
 
 

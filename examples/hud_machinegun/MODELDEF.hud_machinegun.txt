@@ -1,0 +1,94 @@
+// SKETCH, not wired into any game: how the CubeKit HUD Machinegun would sit in BD22 VR Reloaded (QuestZDoom 17.3).
+// Files from examples/hud_machinegun/export/, copied to models/bd/Machinegun_hud/ in a pk3.
+// Every file is in the OLD Machinegun.md3's own frame (tilted 34.6 degrees, y mirrored), so the old block's
+// Scale / Offset / angles and the fitted hand (MODELDEF.rsq, fbx_hv_Machinegun_R.md3) apply unchanged.
+
+// ---------------------------------------------------------------- A: drop-in, one file, a frame per pose
+// Poses (frames): 0 idle, 1 fire, 2 cover_open, 3 box_out, 4 box_coming_in, 5 box_in, 6 belt_lifted,
+// 7 belt_in_tray, 8 cover_closed, 9 handle_back, 10 handle_home, 11 gl_open, 12 gl_round_in, 13 gl_loaded, 14 gl_closed
+Model Machinegun
+{
+	Path "models/bd/Machinegun_hud"
+	Model 0 "machinegun_hud.md3"
+	Skin 0 "machinegun_hud.png"
+	Scale -1.0 1.0 1.0
+	Offset -0.612 -3.967 0.0
+	ZOffset -2.037
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation					// poses are steps; the hand-driven parts come from ramps (B)
+
+	FrameIndex MGS1 A 0 0			// Ready
+	FrameIndex MGN1 A 0 0			// Aim
+	FrameIndex MGN1 B 0 1			// Fire: trigger back
+	FrameIndex MGN1 K 0 0
+	FrameIndex MGN2 A 0 0			// Alt-fire (launcher): the gun at rest
+	// the old reload frames (MGN2 H-Y) would map onto the reload poses 2-14 in order of the old animation:
+	FrameIndex MGN2 H 0 2			// cover up
+	FrameIndex MGN2 J 0 3			// box off
+	FrameIndex MGN2 L 0 5			// new box on, tab out
+	FrameIndex MGN2 N 0 6			// belt lifted
+	FrameIndex MGN2 P 0 7			// belt in the tray
+	FrameIndex MGN2 R 0 8			// cover down
+	FrameIndex MGN2 T 0 9			// handle back
+	FrameIndex MGN2 V 0 10			// handle home
+}
+
+// ---------------------------------------------------------------- B: hand-driven parts, a PSprite layer each
+// The VR reload (zscript/rsr) already draws moving parts on their own layers (rsr_m203.zs: the launcher's tube,
+// layers 2130-2131). A part a hand moves gets a layer and a ramp file: the layer's frame letter = the hand's
+// progress along the part's track, frame = round(fraction * (frames - 1)).
+//   export/ramps/machinegun_hud_feed_cover_ramp.md3       9 frames: 0, 10 ... 80 degrees (with the rear sight)
+//   export/ramps/machinegun_hud_charging_handle_ramp.md3  7 frames: 0, 2 ... 12 units back
+//   export/ramps/machinegun_hud_bolt_ramp.md3             7 frames: as the handle
+//   export/ramps/machinegun_hud_gl_tube_ramp.md3          6 frames: 0 ... 11 units forward
+//   export/ramps/machinegun_hud_ammo_box_ramp.md3         7 frames: seated, unhooked (tilted 18 deg), ... down and away
+//   export/ramps/machinegun_hud_trigger_ramp.md3          3 frames: 0, 7, 14 degrees
+// and the rest of the gun drawn from export/parts/ (one file per part, same frames as A) with the moving parts left
+// out, or from A's idle frame with those parts hidden (a pose with '_hide').
+// Sprite names below are placeholders (RQM*); pick free ones.
+Model Machinegun
+{
+	Path "models/bd/Machinegun_hud"
+	Model 0 "ramps/machinegun_hud_feed_cover_ramp.md3"
+	Skin 0 "machinegun_hud.png"
+	Scale -1.0 1.0 1.0
+	Offset -0.612 -3.967 0.0
+	ZOffset -2.037
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RQMC A 0 0			// cover shut
+	FrameIndex RQMC B 0 1
+	FrameIndex RQMC C 0 2
+	FrameIndex RQMC D 0 3
+	FrameIndex RQMC E 0 4
+	FrameIndex RQMC F 0 5
+	FrameIndex RQMC G 0 6
+	FrameIndex RQMC H 0 7
+	FrameIndex RQMC I 0 8			// cover up, 80 degrees
+}
+Model Machinegun
+{
+	Path "models/bd/Machinegun_hud"
+	Model 0 "ramps/machinegun_hud_charging_handle_ramp.md3"
+	Skin 0 "machinegun_hud.png"
+	Scale -1.0 1.0 1.0
+	Offset -0.612 -3.967 0.0
+	ZOffset -2.037
+	AngleOffset 3.854
+	PitchOffset 3.363
+	RollOffset 10.974
+	NoInterpolation
+	FrameIndex RQMH A 0 0			// home
+	FrameIndex RQMH B 0 1
+	FrameIndex RQMH C 0 2
+	FrameIndex RQMH D 0 3
+	FrameIndex RQMH E 0 4
+	FrameIndex RQMH F 0 5
+	FrameIndex RQMH G 0 6			// fully back: the click
+}
+// ... the same for RQMB (ammo box), RQMT (launcher tube), RQMR (40 mm round, from parts/machinegun_hud_gl_round.md3
+// frames 12-13) and the belt (parts/machinegun_hud_belt_*.md3 or A's frames 5-7, picked by the hand's lift).

@@ -38,7 +38,8 @@ The weapon designs live in their game's repo: `ashes-2063-weapons/forge/` and `b
 
 ## Not yet
 
-- The game exporters (`gz_world.py`, the kit's `gz_export`) do not read forge models yet.
+- The game exporters (`gz_world.py`, the kit's `gz_export`) do not read forge models yet. **But** `forge_md3.py`
+  does, with no Blender: see [HUD_MODELS.md](HUD_MODELS.md).
 - Hands are not on the forge guns yet.
 
 ## Every piece its own part

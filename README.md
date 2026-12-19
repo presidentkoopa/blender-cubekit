@@ -36,10 +36,12 @@ are not in here.
 | `forge_sprite.py` | A forge model from ONE side-view picture (a pickup sprite, an icon): enlarged with Scale2x, given a round or flat body, joined into big cubes on the flats. [How](docs/SPRITES.md). |
 | `forge_rebuild.py` | Builds a forge model's own objects again inside an existing `.blend` (hands, gloves and anything else in the file stay as they are), with a check picture of its pieces. |
 | `gz_world.py` | Exporter for GZDoom: several cube models into one `.pk3`, the atlas as the skin. |
+| `forge_rig.py`, `forge_render.py`, `forge_md3.py`, `forge_mesh.py`, `forge_vrcheck.py`, `md3io.py` | **HUD models with no Blender**: parts with pivots and ranges, reload poses, a software renderer, MD3 export (a surface per part, a frame per pose, ramps for hand-driven parts), face merging, VR grab checks. [How](docs/HUD_MODELS.md). |
 | `addon/` | The Blender add-on: the CubeKit sidebar tab and the **L** key. `make_addon_zip.py` builds it. |
 | `dist/` | The add-on zip, ready to install. |
 | `examples/mug/` | The smallest complete model, used by the tutorial. |
-| `docs/` | [How it works](docs/HOW-IT-WORKS.md), [Tutorial](docs/TUTORIAL.md), [Buttons and keys](docs/HOTKEYS.md), [Roadmap](docs/ROADMAP.md). |
+| `examples/hud_machinegun/` | A full articulated first-person gun (BD22's Machinegun, belt-fed, with its launcher), built and exported with no Blender. |
+| `docs/` | [How it works](docs/HOW-IT-WORKS.md), [Tutorial](docs/TUTORIAL.md), [Buttons and keys](docs/HOTKEYS.md), [Roadmap](docs/ROADMAP.md), [HUD models](docs/HUD_MODELS.md), [Suggestions](docs/SUGGESTIONS.md). |
 | `archive/` | Earlier versions of files, kept for the record. |
 
 ## Install the add-on
