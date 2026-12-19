@@ -1,0 +1,81 @@
+# An articulated CubeKit model (forge_rig.Rig) -> MD3 files for GZDoom / QuestZDoom, with no Blender:
+#   - one MD3 with ONE SURFACE PER PART and ONE FRAME PER POSE (the whole reload in one file), and
+#   - one MD3 per part (same frames, same space), for separate model slots or PSprite layers,
+#   - one small palette texture: every flat colour is a TEXELS x TEXELS square and each face samples its middle,
+#     so the game's texture smoothing never mixes two colours (the look stays flat).
+# xform (a 4x4) moves the model into the game's frame (e.g. the old model's tilt, so old MODELDEF offsets fit).
+import math
+import os
+
+import numpy as np
+from PIL import Image
+
+import md3io
+
+TEXELS = 4
+
+
+def palette(rig):
+    cols = sorted({rgb for faces in rig.parts.values() for _, _, rgb in faces})
+    n = int(math.ceil(math.sqrt(len(cols))))
+    size = 1
+    while size < n * TEXELS:
+        size *= 2
+    per_row = size // TEXELS
+    img = Image.new('RGB', (size, size), (255, 0, 255))
+    px = img.load()
+    uv = {}
+    for i, c in enumerate(cols):
+        cx, cy = (i % per_row) * TEXELS, (i // per_row) * TEXELS
+        for a in range(TEXELS):
+            for b in range(TEXELS):
+                px[cx + a, cy + b] = c
+        uv[c] = ((cx + TEXELS / 2) / size, (cy + TEXELS / 2) / size)
+    return img, uv
+
+
+def _surface(rig, part, poses, uvmap, xform, skin):
+    faces = rig.parts[part]
+    tris, uvs = [], []
+    for k, (pts, d, rgb) in enumerate(faces):
+        b = 4 * k
+        tris += [(b, b + 2, b + 1), (b, b + 3, b + 2)]      # MD3 / GZDoom winding (clockwise seen from outside)
+        uvs += [uvmap[rgb]] * 4
+    P = np.array([p for pts, d, rgb in faces for p in pts], float).reshape(-1, 3)
+    D = np.repeat(np.array([d for pts, d, rgb in faces], float).reshape(-1, 3), 4, axis=0)
+    frames, normals = [], []
+    for pose in poses:
+        m = rig.world(pose, part)
+        if xform is not None:
+            m = xform @ m
+        r = m[:3, :3]
+        if part in pose.get('_hide', ()):          # a part not in this pose: folded to one point (draws nothing)
+            vs = np.zeros_like(P)
+        else:
+            vs = P @ r.T + m[:3, 3]
+        frames.append(vs)
+        normals.append(D @ r.T)
+    return {'name': part, 'shader': skin, 'tris': tris, 'uv': uvs, 'frames': frames, 'normals': normals}
+
+
+def export(rig, poses, out_dir, name, xform=None, per_part=True):
+    """poses: [(pose name, pose dict)]. Writes <name>.md3, <name>.png, parts/<name>_<part>.md3. -> file list."""
+    os.makedirs(out_dir, exist_ok=True)
+    img, uvmap = palette(rig)
+    skin = name + '.png'
+    img.save(os.path.join(out_dir, skin))
+    pdicts = [p for _, p in poses]
+    fnames = [n[:15] for n, _ in poses]
+    surfs = [_surface(rig, part, pdicts, uvmap, xform, skin) for part in rig.order]
+    files = [os.path.join(out_dir, skin)]
+    path = os.path.join(out_dir, name + '.md3')
+    md3io.write_md3(path, name, surfs, fnames)
+    files.append(path)
+    if per_part:
+        pd = os.path.join(out_dir, 'parts')
+        os.makedirs(pd, exist_ok=True)
+        for s in surfs:
+            p = os.path.join(pd, '%s_%s.md3' % (name, s['name']))
+            md3io.write_md3(p, s['name'], [s], fnames)
+            files.append(p)
+    return files
