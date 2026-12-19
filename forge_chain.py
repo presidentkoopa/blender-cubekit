@@ -64,3 +64,17 @@ def sag(a, b, n, depth):
         p[2] -= depth * 4 * t * (1 - t)
         pts.append(tuple(p))
     return pts
+
+
+def even(path, n=64):
+    """The path as n points evenly spaced along it."""
+    P = [np.asarray(p, float) for p in path]
+    L = sum(np.linalg.norm(P[i + 1] - P[i]) for i in range(len(P) - 1))
+    return [p for p, _ in resample(path, L / (n - 1), n)]
+
+
+def blend_paths(a, b, t, n=64):
+    """A path part way from path a to path b (both resampled evenly, point by point): a belt that moves between two
+    lies follows a belt-shaped curve all the way, instead of each piece cutting its own corner."""
+    A, B = even(a, n), even(b, n)
+    return [tuple(pa + (pb - pa) * t) for pa, pb in zip(A, B)]

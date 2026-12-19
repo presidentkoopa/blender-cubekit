@@ -26,8 +26,9 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `make.py` | Builds, renders, exports, checks. |
 | `RIG.md` | Every part: how it moves, pivot, axis, range, parent (written by make.py). |
 | `VRCHECK.md` | Every grab target: size, distance from the grip, travel (written by make.py). |
-| `export/machinegun_hud.md3` + `.png` | One MD3, 37 surfaces (one per part), 15 frames (one per pose), in the old Machinegun.md3's frame. |
-| `export/parts/*.md3` | The same, one file per part. |
+| `export/machinegun_hud.md3` + `.png` | One MD3, 24 surfaces (41 parts: one surface per part, the belt and the spent case + link grouped), 15 frames (one per pose), in the old Machinegun.md3's frame. |
+| `export/parts/*.md3` | The same, one file per surface. |
+| `export/MODELDEF.layers.txt` + `rsr_clear.png` | Five layers from the one MD3 (forge_md3.modeldef), tested in QuestZDoom 17.3. |
 | `export/ramps/*_ramp.md3` | Hand-driven parts, a frame per step of their range. |
 | `MODELDEF.hud_machinegun.txt` | A sketch of how it would be attached in BD22 VR Reloaded (not wired in). |
 | `ITERATIONS.md` | The log of every pass. |

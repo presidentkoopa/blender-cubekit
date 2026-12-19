@@ -438,7 +438,25 @@ def box_out_mat(t):
     return drop @ tilt
 
 
+def belt_path3d(kind, x0=ROUND_X0):
+    return fc.plane_path(_path_points(kind), x0)
+
+
+def belt_pose_from_path(pose, path3d, box_m=None, advance=0.0):
+    """Belt pieces on any 3D path (a blended one in the film), as rig values."""
+    mats = fc.chain_mats(path3d, LINK_PITCH, BELT_LINKS + 1, start=-advance)
+    if box_m is not None:
+        mats = [box_m @ m for m in mats]
+    rest = belt_mats('fed')
+    pose['belt_tab'] = mats[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)) @ np.linalg.inv(
+        rest[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)))
+    for i in range(BELT_LINKS):
+        pose['belt_%02d' % i] = mats[i + 1] @ np.linalg.inv(rest[i + 1])
+    return pose
+
+
 def _belt_pose(pose, kind, box_m=None, advance=0.0):
+    pose['_belt'] = (kind, box_m, advance)        # kept so the film can blend the belt by its path
     mats = belt_mats(kind, box_m, advance=advance)
     rest = belt_mats('fed')
     pose['belt_tab'] = mats[0] @ mat_translate((0, -LINK_PITCH * 0.5, 0)) @ np.linalg.inv(

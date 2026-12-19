@@ -181,7 +181,21 @@ def film(rig, P, tag, size=360):
         if prev is None:
             frames += [(name, cur)] * n
         else:
-            frames += [(name, forge_rig.tween(rig, prev, cur, (k + 1) / n)) for k in range(n)]
+            for k in range(n):
+                t = (k + 1) / n
+                f = forge_rig.tween(rig, prev, cur, t)
+                ba, bb = prev.get('_belt', ('fed', None, 0.0)), cur.get('_belt', ('fed', None, 0.0))
+                same = ba[0] == bb[0] and abs(ba[2] - bb[2]) < 1e-9 and (
+                    (ba[1] is None and bb[1] is None) or
+                    (ba[1] is not None and bb[1] is not None and np.allclose(ba[1], bb[1])))
+                if not same:            # the belt moves: blend its PATH, so it stays a belt all the way
+                    import forge_chain
+                    path = forge_chain.blend_paths(mg.belt_path3d(ba[0]), mg.belt_path3d(bb[0]), t)
+                    ma = ba[1] if ba[1] is not None else np.eye(4)
+                    mb = bb[1] if bb[1] is not None else np.eye(4)
+                    box = forge_rig.blend_mats(ma, mb, t, rig.joints['ammo_box'].pivot)
+                    mg.belt_pose_from_path(f, path, box, ba[2] + (bb[2] - ba[2]) * t)
+                frames.append((name, f))
         prev = cur
     belt = [f for f in frames if not f[0].startswith('gl_')]
     gl = [f for f in frames if f[0].startswith('gl_')]
@@ -197,7 +211,7 @@ def film(rig, P, tag, size=360):
     imgs[0].save(os.path.join(HERE, 'renders', tag + '_reload.gif'), save_all=True, append_images=imgs[1:],
                  duration=110, loop=0, optimize=True)
     forge_md3.export(rig, frames, os.path.join(HERE, 'export', 'anim'), 'machinegun_hud_reload', xform=TO_GAME,
-                     per_part=False)
+                     per_part=False, groups=mg.GROUPS)
     print('film: %d frames' % len(frames))
 
 
