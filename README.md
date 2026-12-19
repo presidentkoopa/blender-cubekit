@@ -97,7 +97,7 @@ Every button and key, with what Blender's own keys moved to: [docs/HOTKEYS.md](d
 
 - 2026-12-19 (branch `hud-machinegun`): **HUD models with no Blender**: a rig of hinged and sliding parts, reload
   poses and in-betweens, belts along paths, collision and VR grab checks, a software renderer, MD3 export (frames =
-  poses, layers by SurfaceSkin), KVX export. Worked example: BD22's Machinegun, belt-fed, 41 parts, 17 poses, shown
+  poses, layers by SurfaceSkin), KVX export. Worked example: BD22's Machinegun, belt-fed, 41 parts, 18 poses, shown
   in QuestZDoom 17.3. See [docs/HUD_MODELS.md](docs/HUD_MODELS.md) and [docs/SUGGESTIONS.md](docs/SUGGESTIONS.md).
 
 ## Credits

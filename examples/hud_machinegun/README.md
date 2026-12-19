@@ -32,7 +32,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `hands.py` | Blocky gloves placed per pose at the part they work (pictures only): `python3 hands.py <tag>`. |
 | `RIG.md` | Every part: how it moves, pivot, axis, range, parent (written by make.py). |
 | `VRCHECK.md` | Every grab target: size, distance from the grip, travel (written by make.py). |
-| `export/machinegun_hud.md3` + `.png` | One MD3, 24 surfaces (41 parts: one surface per part, the belt and the spent case + link grouped), 15 frames (one per pose), in the old Machinegun.md3's frame. |
+| `export/machinegun_hud.md3` + `.png` | One MD3, 24 surfaces (41 parts: one surface per part, the belt and the spent case + link grouped), 18 frames (one per pose), in the old Machinegun.md3's frame. |
 | `export/parts/*.md3` | The same, one file per surface. |
 | `export/MODELDEF.layers.txt` + `rsr_clear.png` | Five layers from the one MD3 (forge_md3.modeldef), tested in QuestZDoom 17.3. |
 | `export/ramps/*_ramp.md3` | Hand-driven parts, a frame per step of their range. |
@@ -60,7 +60,7 @@ Writes `renders/<tag>_*.png`, `export/` (MD3s and skin), `RIG.md` (parts, pivots
 | `renders/i25_fire.png` | A shot: the belt one link along, link and case out. |
 | `renders/i26_front.png` | The front end beside the old one. |
 | `renders/i27_beside.png`, `i27_engine_beside_qzdoom17.3.png`, `i28_engine_layers_qzdoom17.3.png` | Mid-way: beside the old model; old and new in the engine; five layers of one MD3 at five frames in the engine. |
-| `renders/i30_poses.png` | All 17 poses, collision-free. |
+| `renders/i30_poses.png` | All 17 poses of iteration 30, collision-free. |
 | `renders/i31_pickup_beside_pack.png` | Our pickup voxel beside the BD pack's Machinegun pickup. |
 | `renders/i43_hands.png` | Where the hands go, step by step. |
 | `renders/i43_exploded.png` | Exploded: every part its own piece. |

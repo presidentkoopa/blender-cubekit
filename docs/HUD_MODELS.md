@@ -97,7 +97,7 @@ through `forge_bl.py` when you want to hand-edit).
 - **Winding and normals.** Front faces are clockwise seen from outside (as `kvx2md3.py`, proven in QuestZDoom);
   `forge_md3` works it out per face after `xform`, so a mirrored export is still right. Normals are flat and outward.
   (A bug found by `tests/run_hud.py`: a straight-down normal must pack as latitude 128 in the HIGH byte.)
-- **Size.** The Machinegun: 7 800 quads, 24 surfaces (41 parts), 15 frames, about 4 MB; the old model is 5.1 MB.
+- **Size.** The Machinegun: 7 900 quads, 24 surfaces (41 parts), 18 frames, about 4.6 MB; the old model is 5.1 MB.
 
 ## Known limits
 
