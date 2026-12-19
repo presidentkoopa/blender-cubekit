@@ -11,13 +11,13 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
    CubeKit hand) as parts with their own joints, parented to the grip or to the part they hold, so a pose is "cover
    up, the off hand on the latch". Why: the reload proposal is all about where the hand is; today it can only be
    described. (Half built: `examples/hud_machinegun/hands.py` places blocky gloves per pose by a grab point in the
-   held part's rest frame, so the hand rides the part; next: real finger joints, the series' fitted hands, and
-   moving the grab-point idea into `forge_rig` as `rig.grab(...)`.)
+   held part's rest frame (now `rig.grab`), so the hand rides the part; next: real finger joints and the series'
+   fitted hands.)
 2. **Pose blending and in-betweens made by the kit.** Today each pose is written by hand. A `rig.tween(pose_a,
    pose_b, n)` (hinges by angle, free parts by rotation + move, belt by path) would give the in-between frames the
    engine needs (it blends vertices in straight lines, so a turning cover shrinks half way). Why: smooth animations
-   with no extra work, and no shrinking covers. (**Built**: `forge_rig.tween`, `make.py --film`. Still to do: blend
-   a belt by its PATH rather than piece by piece, and timing per step.)
+   with no extra work, and no shrinking covers. (**Built**: `forge_rig.tween`, belts blended by their path
+   (`forge_chain.blend_paths`), `make.py --film`. Still to do: timing per step, and ease in / out.)
 3. **A belt / chain tool in the framework** (now inside the example). `chain(template, path, pitch)` with paths made
    of control points, links that keep their spacing, and an optional sag. Why: belts, chains, cables, slings, hoses:
    every machine gun, chainsaw and flamethrower has one. (**Built**: `forge_chain.py`; next: smooth curves through
@@ -32,16 +32,17 @@ Each item says what and why. **Built** = done on the `hud-machinegun` branch.
    MD3's frame; next: also in the controller's frame through the MODELDEF placement, as BD22 VR's port tools do.)
 6. **Grab points as data.** `rig.grab('feed_cover', at=(25, 0, 5), radius=3, kind='pinch')`: drawn on check
    renders as markers, written to the game script (5), and checked (size, reach from the grip, not hidden behind
-   another part in the player's view). Why: "can a hand find it" is the whole question for VR. (**Built**, a first
-   version: `forge_vrcheck.py`.)
+   another part in the player's view). Why: "can a hand find it" is the whole question for VR. (**Built**:
+   `rig.grab` / `grab_mat`, `forge_vrcheck.report` (size, reach, travel) and `sight_check` (seen from the player's
+   place or not); next: markers on the renders and a snap radius per grab.)
 7. **Beside-the-reference renders as a standard step.** Load the old model (MD3, KVX, sprite), draw it next to the
    new one at the same scale and angles, every build. Why: it caught the stock, box size and launcher colour here in
    one look, and it was the pickup work's main lesson too. (**Built** in the example's make.py; should become
    `forge_compare.beside(model, ref)`.)
 8. **A pose-aware collision check.** For each pose, report parts that pass through each other (cell overlap after
    the transforms, at quarter-cube resolution). Why: belts going through box walls and covers through sights were
-   only found by looking. (**Built**: `forge_rig.collisions`; it found 13 faults at once. Next: sweep the in-betweens
-   too, and make it faster than a minute.)
+   only found by looking. (**Built**: `forge_rig.collisions`, and `collisions_fast` on boolean grids, 0.2 s a pose;
+   it found 13 faults at once, then 5 more over later passes. Next: sweep the in-betweens too.)
 9. **Engine round trip as one command.** (Half built: `examples/hud_machinegun/engine_probe/run_probe.sh` shows the
    export beside the old model in QuestZDoom 17.3.) `forge_game.py show design.py --poses` builds a probe pk3 (as
    `engine_probe/`), runs the headless QuestZDoom rig, and returns a contact sheet. Why: the engine showed what

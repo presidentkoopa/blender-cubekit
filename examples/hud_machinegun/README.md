@@ -113,3 +113,16 @@ are: the box is the magazine, the belt in the tray is what makes the gun able to
 Flat colours, a dozen of them, as the series' voxels: near-black body (47), steel (68), grey grip, pixel camo on the
 box in four flat colours like the old pouch's camo, brass rounds with green tips, a bright tab, worn steel where parts
 rub (tray, bolt, latch). Whole cubes for the bodies, half and quarter cubes for edges, ribs, screws and sights.
+
+## Not done yet
+
+- **Not wired into BD22 VR Reloaded.** The files load in QuestZDoom 17.3 (an actor, layers by SurfaceSkin, the ZScript
+  numbers compile), but the Machinegun's states and the hand reload (`zscript/rsr/`) were not changed: the MODELDEF here
+  is a sketch, and the layer frames would need the reload code to pick them from the hand.
+- **Hands.** The gloves in `hands.py` are for pictures. The series' fitted hand (`fbx_hv_Machinegun_R.md3`) was not
+  placed on the new gun: its HUD placement needs a step that was not found (see docs/SUGGESTIONS.md).
+- **Timing.** Poses and in-betweens have no timing; the film runs every step at one speed.
+- **The belt shows 16 pieces.** The rest of the 100 rounds are implied inside the box.
+- **Old animation frames.** The old model's 36 frames (ready, fire, alt-fire, reload) are mapped only roughly onto the
+  new poses in the sketch.
+- **The ZScript numbers are in the MD3's frame**, not yet in the controller's frame through the MODELDEF placement.
