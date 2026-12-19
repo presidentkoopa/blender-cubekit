@@ -5,7 +5,7 @@ One unit = about 1 cm (the gun is ~100 units, a real M249 ~1 m). Travel: the par
 | Part | Grabbed by | Size (x, y, z) | Middle side | From the grip | Travel | Check |
 | --- | --- | --- | --- | --- | --- | --- |
 | pistol_grip | main hand (always) | 10.5 x 3.5 x 13.5 | 10.5 | 0.0 |  | ok |
-| trigger | main index finger (button) | 1.0 x 1.0 x 4.0 | 1.0 | 9.1 |  | button |
+| trigger | main index finger (button) | 1.2 x 0.8 x 3.5 | 1.2 | 9.8 |  | button |
 | handguard | off hand, steadying | 27.0 x 7.8 x 5.2 | 7.8 | 45.0 |  | ok |
 | feed_cover | off hand: thumb under the latch at the back, lift | 25.5 x 6.0 x 2.8 | 6.0 | 18.9 | 15.8 toward (+0.64, +0.00, +0.77) | ok |
 | ammo_box | off hand: whole hand round the box | 9.2 x 8.0 x 10.8 | 9.2 | 17.1 | 16.9 toward (+0.00, +0.46, -0.89) | ok |

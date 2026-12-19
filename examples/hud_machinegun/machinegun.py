@@ -175,7 +175,10 @@ def build():
     m.box(38.25, 39.0, -0.75, 0.75, -9.5, -5.0, BLACK, size=0.25)            # front post,
     m.box(30.0, 31.0, -0.75, 0.75, -10.0, -8.0, BLACK, size=0.25)            # and the rear into the grip
     m.part = 'trigger'
-    fp.trigger(m, 34.0, -5.0, STEEL, length=3.5, curve=1.0, part='trigger')
+    for i_ in range(14):                             # a trigger blade: steps forward as it goes down, then curls
+        z_ = -5.0 - (i_ + 1) * 0.25
+        x_ = 34.0 + (0.25 if i_ > 4 else 0.0) + (0.25 if i_ > 9 else 0.0)
+        m.box(x_, x_ + 0.75, -0.375, 0.375, z_, z_ + 0.25, STEEL, size=0.25, part='trigger')
 
     # ---- charging handle (right side) and bolt (seen through the ejection port)
     m.part = 'charging_handle'
@@ -273,7 +276,10 @@ def build():
     m.box(56.0, 58.5, -1.0, 1.0, -13.5, -8.0, GL, size=0.5)                      # front post into the breech block
     m.box(50.5, 53.0, -0.5, 0.5, -6.75, -5.75, GL, size=0.25)                    # latch lever
     m.part = 'gl_trigger'
-    fp.trigger(m, 54.0, -9.5, STEEL, length=2.5, curve=0.75, part='gl_trigger')
+    for i_ in range(10):                             # a trigger blade: steps forward as it goes down, then curls
+        z_ = -9.5 - (i_ + 1) * 0.25
+        x_ = 54.0 + (0.25 if i_ > 3 else 0.0) + (0.25 if i_ > 6 else 0.0)
+        m.box(x_, x_ + 0.75, -0.375, 0.375, z_, z_ + 0.25, STEEL, size=0.25, part='gl_trigger')
     m.part = 'gl_tube'
     m.cyl(GL_TUBE[0] + 2.0, GL_TUBE[1], 0.0, GL_ZC, GL_R, GL, edge=0.25)
     m.cyl(GL_TUBE[0] + 1.0, GL_TUBE[1] + 1, 0.0, GL_ZC, GL_BORE, None, edge=0.25, carve=True)
