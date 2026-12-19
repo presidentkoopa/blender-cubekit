@@ -14,7 +14,8 @@ design.py (forge.Model, named parts)          the shape, as for any Forge gun
    -> forge_render  -> PNG sheets             look at it: views, poses, beside the old model
    -> forge_vrcheck -> VRCHECK.md             can a hand grab it, how far does it travel
    -> forge_md3     -> MD3 + palette PNG      one surface per part, one frame per pose
-                    -> parts/*.md3            one file per part (same frames)
+                    -> parts/*.md3            one file per surface (same frames)
+                    -> MODELDEF.layers.txt    layers from the one MD3 (SurfaceSkin)
                     -> ramps/*_ramp.md3       one file per HAND-DRIVEN part, a frame per step of its range
    -> forge_rig.collisions -> COLLISIONS.md   parts through parts, every pose
    -> forge_rig.tween -> film (GIF + MD3)     the whole reload with in-betweens
@@ -41,6 +42,7 @@ through `forge_bl.py` when you want to hand-edit).
 | `rig.grab(name, part, point, yaw, pitch, roll)`, `grab_mat`, `grab_point` | Where a hand takes hold, in the held part's rest frame, so it rides the part in every pose. `forge_vrcheck.sight_check(rig, pose, grab, view)` says whether the player can see it (`forge_render.render(return_ids=True)`). |
 | `forge_chain.even`, `blend_paths` | A belt between two lies blended by its path, so every in-between is still a belt. |
 | `forge_md3.modeldef(...)`, `export(groups=)` | MODELDEF layers from one MD3 by SurfaceSkin; parts grouped into shared surfaces to stay under the engine's 32. |
+| `forge_rig.exploded(rig, pose, spread, lift)` | An exploded view (parts placed directly via the pose's `'_world'`): shows every part is its own piece. |
 | `forge_kvx.py` | A forge.Model to a KVX voxel with no Blender, any voxel size (`unit=0.25`: a quarter cube per voxel; `unit=1.0`: a whole cube, colour by majority), exact slab face bits, pivot `bottom` / `centre`. The same design gives the HUD model and the world pickup. |
 | `tests/run_hud.py` | Checks all of the above on a small hinged box, no Blender. |
 
@@ -49,9 +51,10 @@ through `forge_bl.py` when you want to hand-edit).
 1. **Units.** One main cube = one game unit. The old HUD model is the size reference: read it with `md3io`, find its
    tilt (the Machinegun's lies 34.6 degrees nose down) and draw it beside yours at the same scale from the start
    (`make.py`'s `_beside.png`). Half and quarter cubes for the detail a VR player sees up close.
-2. **Flat colours.** `forge.NOISE = 0` at the top of the design: the series' voxels are flat colours, and only flat
-   colours merge into few faces. A dozen named colours at the top of the file; lift near-black to ~45-50 so shapes read
-   in a dark room.
+2. **Flat colours, measured.** `forge.NOISE = 0` at the top of the design: the series' voxels are flat colours, and
+   only flat colours merge into few faces. Take the colours from the old model's own texture, weighted by area (the
+   Machinegun's: body 24-32, grip 64, camo (80-88, 72, 56) / (72, 96, 64) / (128, 128, 96)), a dozen named colours
+   at the top of the file, darks lifted about 10 so shapes read in a headset.
 3. **One part per thing a hand or a reload moves** (`m.part = 'feed_cover'`), and separately for what rides on it
    (`rear_sight` with parent `feed_cover`). Parts that sit inside others (a bolt, the rounds in a tray) are parts too:
    they show when a cover opens.
