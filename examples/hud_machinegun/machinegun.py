@@ -123,7 +123,7 @@ def build():
     m.box(39.0, 51.0, -1.75, 2.0, -5.75, -5.0, STEEL, size=0.25)
 
     m.part = 'feed_tray'
-    m.box(TRAY_X[0], TRAY_X[1], -RCV_W, RCV_W, TRAY_Z - 0.5, TRAY_Z, BRIGHT, size=0.25)
+    m.box(TRAY_X[0], TRAY_X[1], -RCV_W + 0.5, RCV_W - 0.5, TRAY_Z - 0.5, TRAY_Z, BRIGHT, size=0.25)   # inside the walls
     for y in (-2.0, 1.0):        # guide ribs the rounds lie between
         m.box(TRAY_X[0], TRAY_X[0] + 1.0, y, y + 1.0, TRAY_Z, TRAY_Z + 0.75, BRIGHT, size=0.25)
 
@@ -296,6 +296,8 @@ def round_model():
     for xa in (1.0, 3.5):                    # the two link loops
         m.box(xa, xa + 0.75, -r - 0.25, r + 0.25, -r - 0.25, r + 0.25, LINK, size=0.25, keep=False)
         m.cyl(xa - 0.25, xa + 1.0, 0.0, 0.0, r * 0.6, BRASS, size=0.25, edge=0.25, carve=False)
+    # the link's tongue reaching back to the next round (+y, one pitch): what makes the pieces read as ONE belt
+    m.box(2.0, 3.25, r, LINK_PITCH - r, -0.25, 0.25, LINK, size=0.25)
     return m
 
 
